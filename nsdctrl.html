@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSD SaaS — Master Super Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#00382e;--teal:#007965;--leaf:#72b863;--mint:#f0f7f4;--bd:#c6e6d8;--ink:#06362d;--danger:#dc2626;--gold:#fde047}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Noto Sans Malayalam',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
+.wrap{max-width:1040px;margin:0 auto}
+.card{background:#fff;border:2px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,77,64,.08)}
+.hero{background:linear-gradient(135deg,var(--dark),var(--teal));color:#fff;border-color:var(--leaf)}
+.row-sb{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:2px solid var(--bd);border-radius:15px;padding:12px;text-align:center}
+.kpi .kl{font-size:11.5px;font-weight:800;color:var(--teal)}
+.kpi .kv{font-size:24px;font-weight:900;color:var(--dark);margin-top:2px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;background:var(--leaf);color:#fff}
+.btn{padding:10px 14px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--teal),var(--leaf));color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{opacity:.92}
+.btn-dark{background:var(--dark)}
+.btn-outline{background:#f0f7f4;color:var(--dark);border:1.5px solid var(--teal)}
+.btn-red{background:var(--danger)}
+.btn-sm{padding:6px 10px;font-size:11.5px;border-radius:9px}
+.inp{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid #95d5b2;font-size:13px;font-weight:700;margin-top:4px;outline:none;color:var(--ink);background:#fff}
+.inp:focus{border-color:var(--teal)}
+.lbl{font-size:12px;font-weight:800;color:var(--dark);display:block;margin-top:8px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tab{flex:0 0 auto;padding:9px 14px;border-radius:11px;border:1.5px solid #95d5b2;background:#fff;color:var(--dark);font-size:12.5px;font-weight:800;cursor:pointer}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--dark)}
+.t-card{background:#f8fdfb;border:2px solid var(--bd);border-radius:15px;padding:13px;margin-bottom:10px}
+.t-card.exp{border-color:#fca5a5;background:#fff5f5}
+.t-card.warn{border-color:#facc15;background:#fefce8}
+.hidden{display:none!important}
+.modal-bg{position:fixed;inset:0;background:rgba(0,32,26,.8);display:flex;align-items:center;justify-content:center;z-index:80;padding:14px;overflow-y:auto}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:12px;border:2px solid var(--leaf);font-size:13px;font-weight:800;z-index:95;max-width:calc(100vw - 32px)}
+</style>
+</head>
+<body>
+<div id="toast" class="toast hidden"></div>
+
+<!-- LOGIN SCREEN -->
+<section id="loginView" style="min-height:92vh;display:flex;align-items:center;justify-content:center">
+  <div class="card" style="width:100%;max-width:400px;border:2.5px solid var(--leaf)">
+    <div style="text-align:center;margin-bottom:12px">
+      <span class="badge">MASTER SUPER ADMIN</span>
+      <h1 style="font-size:21px;font-weight:900;color:var(--dark);margin-top:6px">👑 NSD SaaS കൺട്രോൾ പാനൽ</h1>
+      <p style="font-size:12px;font-weight:700;color:#3e6d62;margin-top:3px">എല്ലാ ക്ലയന്റ് മദ്റസകളുടെയും സബ്‌സ്‌ക്രിപ്ഷനും പോർട്ടലുകളും നിയന്ത്രിക്കുക</p>
+    </div>
+    <label class="lbl">🔗 Master Apps Script Web App URL:</label>
+    <input id="lApiUrl" class="inp" placeholder="https://script.google.com/macros/s/.../exec">
+    <label class="lbl">👤 Super Admin Username:</label>
+    <input id="lUser" class="inp" value="superadmin">
+    <label class="lbl">🔑 Super Admin Password:</label>
+    <input id="lPass" type="password" class="inp" placeholder="ആദ്യ ലോഗിൻ: Super@2027" onkeydown="if(event.key==='Enter')doSuperLogin()">
+    <div id="lErr" class="hidden" style="color:var(--danger);font-size:12px;font-weight:800;margin-top:8px"></div>
+    <button type="button" id="lBtn" class="btn" style="width:100%;margin-top:14px;padding:12px;font-size:14.5px" onclick="doSuperLogin()">🔓 സൂപ്പർ അഡ്മിൻ ലോഗിൻ</button>
+  </div>
+</section>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashView" class="wrap hidden">
+  <div class="card hero row-sb">
+    <div>
+      <span class="badge">MASTER SAAS CONTROL</span>
+      <h1 style="font-size:19px;font-weight:900;margin-top:4px">👑 NSD Online — മദ്റസ SaaS മാനേജർ</h1>
+      <div style="font-size:12px;color:#d6f5e3;font-weight:700" id="saUserInfo"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline btn-sm" onclick="loadDashboard(false)">🔄 റീഫ്രഷ്</button>
+      <button type="button" class="btn btn-red btn-sm" onclick="doSuperLogout()">🚪 ലോഗൗട്ട്</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpiStrip"></div>
+
+  <div class="tabs">
+    <button type="button" class="tab active" id="st-1" onclick="showTab(1)">🕌 ക്ലയന്റ് മദ്റസകൾ</button>
+    <button type="button" class="tab" id="st-2" onclick="showTab(2)">➕ പുതിയ മദ്റസ ചേർക്കുക</button>
+    <button type="button" class="tab" id="st-3" onclick="showTab(3)">⚙️ ബ്രാൻഡിംഗ് &amp; സുരക്ഷ</button>
+  </div>
+
+  <!-- TAB 1: CLIENTS LIST -->
+  <section id="sp-1" class="card">
+    <div class="row-sb" style="margin-bottom:10px">
+      <strong style="font-size:15px;color:var(--dark)">🕌 രജിസ്റ്റർ ചെയ്ത മദ്റസകൾ</strong>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <select id="fStatus" class="inp" style="width:auto;margin:0;padding:7px 9px" onchange="renderTenants()">
+          <option value="ALL">എല്ലാം</option>
+          <option value="ACTIVE">✅ Active</option>
+          <option value="EXPIRED">⏳ Expired</option>
+          <option value="SUSPENDED">⛔ Suspended</option>
+        </select>
+        <input id="fSearch" class="inp" style="width:185px;margin:0;padding:7px 10px" placeholder="🔍 പേര് / Portal ID തിരയുക..." oninput="renderTenants()">
+      </div>
+    </div>
+    <div id="tenantList"></div>
+  </section>
+
+  <!-- TAB 2: 1-CLICK CREATE NEW MADRASA -->
+  <section id="sp-2" class="card hidden">
+    <h2 style="font-size:16px;font-weight:900;color:var(--dark);margin-bottom:8px">➕ 1-ക്ലിക്ക് പുതിയ മദ്റസ പോർട്ടൽ സൃഷ്ടിക്കുക</h2>
+    <div style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px">
+      💡 താഴെ വിവരങ്ങൾ നൽകി ബട്ടൺ അമർത്തുമ്പോൾ തന്നെ <strong>പുതിയ ഗൂഗിൾ ഷീറ്റ്</strong> (`Students`, `Config`, `Summary` സഹിതം) തനിയെ സൃഷ്ടിക്കപ്പെടുകയും, ക്ലയന്റിന് വാട്സ്ആപ്പിൽ അയക്കാനുള്ള ലിങ്കും ലോഗിൻ വിവരങ്ങളും തയ്യാറാവുകയും ചെയ്യും!
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">🌐 Portal ID (URL Slug — ചെറിയ ഇംഗ്ലീഷ് അക്ഷരം മാത്രം):</label><input id="cTid" class="inp" placeholder="ഉദാ: darulhuda"></div>
+      <div><label class="lbl">🕌 മദ്റസയുടെ പൂർണ്ണ പേര്:</label><input id="cName" class="inp" placeholder="ഉദാ: ദാറുൽ ഹുദാ മദ്റസ"></div>
+      <div><label class="lbl">🏷️ മദ്റസ കോഡ്:</label><input id="cCode" class="inp" placeholder="ഉദാ: DH 1025"></div>
+      <div><label class="lbl">📍 സ്ഥലം:</label><input id="cPlace" class="inp" placeholder="ഉദാ: മലപ്പുറം"></div>
+      <div><label class="lbl">👤 ക്ലയന്റ് അഡ്മിൻ Username:</label><input id="cUser" class="inp" value="admin"></div>
+      <div><label class="lbl">🔑 ക്ലയന്റ് അഡ്മിൻ Password:</label><input id="cPass" class="inp" placeholder="ഉദാ: DH@2027"></div>
+      <div>
+        <label class="lbl">📦 പ്ലാൻ (Feature Plan):</label>
+        <select id="cPlan" class="inp">
+          <option value="PRO" selected>⭐ PRO (റിസൾട്ട് + പോസ്റ്റർ + ഉസ്താദ് എൻട്രി + ആർക്കൈവ്)</option>
+          <option value="PREMIUM">👑 PREMIUM (എല്ലാം + മൾട്ടി ബ്രാഞ്ച്)</option>
+          <option value="BASIC">🔹 BASIC (റിസൾട്ട് + ടോപ്പേഴ്‌സ് + ഹാജർ മാത്രം)</option>
+        </select>
+      </div>
+      <div><label class="lbl">📅 വാർഷിക കാലാവധി (Expiry Date):</label><input id="cExp" type="date" class="inp"></div>
+      <div><label class="lbl">📅 ആദ്യ പരീക്ഷാ വർഷം:</label><input id="cYear" class="inp" value="2026-27"></div>
+      <div><label class="lbl">📱 ക്ലയന്റ് WhatsApp നമ്പർ (91 സഹിതം):</label><input id="cPhone" class="inp" placeholder="919876543210"></div>
+      <div><label class="lbl">👨‍🎓 പരമാവധി കുട്ടികൾ (0 = Unlimited):</label><input id="cMax" type="number" class="inp" value="0"></div>
+      <div><label class="lbl">📊 നിലവിലുള്ള ഷീറ്റ് ലിങ്ക് ചെയ്യാൻ (Optional — ഒഴിച്ചിട്ടാൽ പുതിയ ഷീറ്റ് ഉണ്ടാക്കും):</label><input id="cExistSheet" class="inp" placeholder="ഒഴിച്ചിടുക (പുതിയ ഷീറ്റ് ഓട്ടോ ഉണ്ടാകും)"></div>
+    </div>
+    <label class="lbl">📝 കുറിപ്പ് (Notes — അഡ്മിന് മാത്രം):</label>
+    <input id="cNotes" class="inp" placeholder="ഉദാ: ₹1500 ലഭിച്ചു / 1 വർഷം">
+    <button type="button" id="cSubmitBtn" class="btn" style="width:100%;margin-top:14px;padding:13px;font-size:15px" onclick="createTenant()">🚀 പുതിയ മദ്റസ പോർട്ടൽ സൃഷ്ടിക്കുക</button>
+
+    <div id="createdBox" class="hidden" style="margin-top:14px;background:#00382e;color:#fff;padding:14px;border-radius:14px;border:2px solid #72b863">
+      <strong style="color:#fde047;font-size:14.5px">🎉 പുതിയ മദ്റസ പോർട്ടൽ വിജയകരമായി സൃഷ്ടിച്ചു!</strong>
+      <pre id="createdMsg" style="white-space:pre-wrap;font-size:12px;margin-top:8px;background:rgba(0,0,0,.3);padding:10px;border-radius:10px;color:#e4f9ee"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyCreatedMsg()">📋 സന്ദേശം കോപ്പി</button>
+        <a id="createdWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm">📲 WhatsApp-ൽ അയക്കുക</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PROVIDER BRANDING & SUPER ADMIN SECURITY -->
+  <section id="sp-3" class="card hidden">
+    <h2 style="font-size:16px;font-weight:900;color:var(--dark);margin-bottom:10px">⚙️ നിങ്ങളുടെ വാണിജ്യ ബ്രാൻഡിംഗ് &amp; സപ്പോർട്ട് വിവരങ്ങൾ</h2>
+    <div class="grid2">
+      <div><label class="lbl">🏢 നിങ്ങളുടെ ബ്രാൻഡ് പേര്:</label><input id="pBrand" class="inp" placeholder="NSD Online SaaS"></div>
+      <div><label class="lbl">✨ ടാഗ്‌ലൈൻ:</label><input id="pTag" class="inp" placeholder="മദ്റസ പരീക്ഷാ ഫലപ്രഖ്യാപന പോർട്ടൽ സേവനം"></div>
+      <div><label class="lbl">📱 നിങ്ങളുടെ WhatsApp സപ്പോർട്ട് നമ്പർ (91 സഹിതം):</label><input id="pWa" class="inp" placeholder="919876543210"></div>
+      <div><label class="lbl">🌐 നിങ്ങളുടെ ഹോസ്റ്റ് ചെയ്ത പോർട്ടൽ URL (Base URL):</label><input id="pBaseUrl" class="inp" placeholder="https://nsdonline.in/"></div>
+    </div>
+    <label class="lbl">💬 സപ്പോർട്ട് / പുതുക്കൽ സന്ദേശം:</label>
+    <input id="pTxt" class="inp" placeholder="പുതിയ മദ്റസ പോർട്ടൽ എടുക്കാനും പുതുക്കാനും വാട്സ്ആപ്പിൽ ബന്ധപ്പെടുക.">
+    <button type="button" class="btn" style="margin-top:12px" onclick="saveProvider()">💾 ബ്രാൻഡിംഗ് സേവ് ചെയ്യുക</button>
+
+    <hr style="margin:20px 0;border:none;border-top:2px solid var(--bd)">
+    <h2 style="font-size:16px;font-weight:900;color:var(--dark);margin-bottom:8px">🔐 സൂപ്പർ അഡ്മിൻ പാസ്‌വേഡ് മാറ്റുക</h2>
+    <div class="grid3">
+      <div><label class="lbl">നിലവിലെ പാസ്‌വേഡ്:</label><input id="saCurP" type="password" class="inp"></div>
+      <div><label class="lbl">പുതിയ Username:</label><input id="saNewU" class="inp"></div>
+      <div><label class="lbl">പുതിയ പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരം):</label><input id="saNewP" type="password" class="inp"></div>
+    </div>
+    <button type="button" class="btn btn-dark" style="margin-top:10px" onclick="changeSuperCreds()">🔐 സൂപ്പർ അഡ്മിൻ ലോഗിൻ അപ്‌ഡേറ്റ്</button>
+  </section>
+</div>
+
+<!-- EDIT TENANT MODAL -->
+<div id="editModal" class="modal-bg hidden">
+  <div class="card" style="width:100%;max-width:460px;margin:0;border:2.5px solid var(--leaf)">
+    <h3 id="eTitle" style="font-size:17px;font-weight:900;color:var(--dark);margin-bottom:8px">✏️ ക്ലയന്റ് എഡിറ്റ്</h3>
+    <input type="hidden" id="eTid">
+    <label class="lbl">മദ്റസ പേര്:</label><input id="eName" class="inp">
+    <div class="grid2" style="gap:8px">
+      <div>
+        <label class="lbl">സ്റ്റാറ്റസ് (Kill-Switch):</label>
+        <select id="eStatus" class="inp">
+          <option value="ACTIVE">✅ ACTIVE</option>
+          <option value="SUSPENDED">⛔ SUSPENDED (ലോക്ക്)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">പ്ലാൻ:</label>
+        <select id="ePlan" class="inp">
+          <option value="BASIC">🔹 BASIC</option>
+          <option value="PRO">⭐ PRO</option>
+          <option value="PREMIUM">👑 PREMIUM</option>
+        </select>
+      </div>
+      <div><label class="lbl">കാലാവധി (Expiry Date):</label><input id="eExp" type="date" class="inp"></div>
+      <div><label class="lbl">പരമാവധി കുട്ടികൾ (0=Unlimited):</label><input id="eMax" type="number" class="inp"></div>
+      <div><label class="lbl">ക്ലയന്റ് അഡ്മിൻ Username:</label><input id="eUser" class="inp"></div>
+      <div><label class="lbl">പുതിയ അഡ്മിൻ പാസ്‌വേഡ് (മാറ്റണമെങ്കിൽ മാത്രം):</label><input id="ePass" type="text" class="inp" placeholder="ഒഴിച്ചിട്ടാൽ മാറില്ല"></div>
+    </div>
+    <label class="lbl">WhatsApp നമ്പർ:</label><input id="ePhone" class="inp">
+    <label class="lbl">കുറിപ്പ്:</label><input id="eNotes" class="inp">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('editModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-sm" onclick="saveTenantEdit()">💾 സേവ് ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGZi9uxZZnuD0aAFI52SNGY67hHGsbuAiiJ0XOE_Bxc_Y-cGJRbrDbefHDMeS1PpLN/exec";
+const SA_SESS_KEY = 'nsd_saas_super_sess_v1';
+let API_URL = localStorage.getItem('nsd_saas_api_url') || (MASTER_SCRIPT_URL.startsWith('https://') ? MASTER_SCRIPT_URL : '');
+let SA_TOKEN = '';
+let SA_USER = 'superadmin';
+let PROVIDER = {};
+let TENANTS = [];
+let LAST_CREATED_MSG = '';
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+function defaultOneYearExpiry() {
+  const d = new Date(); d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function getBasePortalUrl() {
+  if (PROVIDER && PROVIDER.portalBaseUrl && /^https?:\/\//i.test(PROVIDER.portalBaseUrl)) {
+    return PROVIDER.portalBaseUrl.replace(/\/?$/, '/');
+  }
+  const href = String(window.location.href || '');
+  if (/^https?:\/\//i.test(href)) return href.replace(/[^\/]*$/, '');
+  return 'https://your-portal-url.github.io/';
+}
+
+function tenantUrl(tid) {
+  return getBasePortalUrl() + '?id=' + encodeURIComponent(tid);
+}
+
+async function apiPost(body) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+async function doSuperLogin() {
+  const url = document.getElementById('lApiUrl').value.trim();
+  const u = document.getElementById('lUser').value.trim();
+  const p = document.getElementById('lPass').value.trim();
+  const errEl = document.getElementById('lErr');
+  const btn = document.getElementById('lBtn');
+  errEl.classList.add('hidden');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(url)) {
+    errEl.textContent = '⚠️ ശരിയായ Master Apps Script Web App URL നൽകുക!';
+    errEl.classList.remove('hidden'); return;
+  }
+  if (!u || !p) {
+    errEl.textContent = '⚠️ യൂസർനെയിമും പാസ്‌വേഡും നൽകുക!';
+    errEl.classList.remove('hidden'); return;
+  }
+  API_URL = url;
+  localStorage.setItem('nsd_saas_api_url', API_URL);
+  btn.disabled = true; btn.textContent = '⏳ പരിശോധിക്കുന്നു...';
+  try {
+    const data = await apiPost({ action: 'superLogin', username: u, password: p });
+    if (!data || !data.ok || !data.token) {
+      errEl.textContent = '❌ ' + ((data && data.error) || 'ലോഗിൻ പരാജയപ്പെട്ടു!');
+      errEl.classList.remove('hidden'); return;
+    }
+    SA_TOKEN = data.token; SA_USER = data.superUser || u;
+    sessionStorage.setItem(SA_SESS_KEY, JSON.stringify({ token: SA_TOKEN, user: SA_USER }));
+    PROVIDER = data.provider || {}; TENANTS = data.tenants || [];
+    openDash();
+    toast('👑 സൂപ്പർ അഡ്മിൻ ലോഗിൻ വിജയിച്ചു!');
+  } catch (e) {
+    errEl.textContent = '⚠️ സെർവറുമായി ബന്ധപ്പെടാനായില്ല: ' + e.message;
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = '🔓 സൂപ്പർ അഡ്മിൻ ലോഗിൻ';
+  }
+}
+
+function openDash() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('dashView').classList.remove('hidden');
+  document.getElementById('saUserInfo').textContent = `👤 ലോഗിൻ: ${SA_USER}`;
+  document.getElementById('cExp').value = document.getElementById('cExp').value || defaultOneYearExpiry();
+  fillProviderForm();
+  renderKpis();
+  renderTenants();
+}
+
+async function loadDashboard(silent = true) {
+  if (!SA_TOKEN || !API_URL) return;
+  try {
+    const data = await apiPost({ action: 'superDashboard', token: SA_TOKEN });
+    if (!data || !data.ok) {
+      if (data && data.authError) { doSuperLogout(true); return; }
+      return toast('❌ ' + ((data && data.error) || 'ലോഡ് ചെയ്യാനായില്ല'));
+    }
+    SA_USER = data.superUser || SA_USER;
+    PROVIDER = data.provider || {}; TENANTS = data.tenants || [];
+    openDash();
+    if (!silent) toast('🔄 ഡാഷ്ബോർഡ് പുതുക്കി!');
+  } catch (e) {
+    if (!silent) toast('⚠️ പിശക്: ' + e.message);
+  }
+}
+
+function doSuperLogout(silent = false) {
+  const tok = SA_TOKEN;
+  SA_TOKEN = '';
+  sessionStorage.removeItem(SA_SESS_KEY);
+  document.getElementById('dashView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  if (tok && API_URL) apiPost({ action: 'superLogout', token: tok }).catch(() => {});
+  if (!silent) toast('🔒 ലോഗൗട്ട് ചെയ്തു');
+}
+
+function showTab(n) {
+  [1, 2, 3].forEach(i => {
+    document.getElementById('sp-' + i).classList.toggle('hidden', i !== n);
+    document.getElementById('st-' + i).classList.toggle('active', i === n);
+  });
+}
+
+function renderKpis() {
+  const tot = TENANTS.length;
+  const act = TENANTS.filter(t => t.effectiveStatus === 'ACTIVE').length;
+  const expSoon = TENANTS.filter(t => t.effectiveStatus === 'ACTIVE' && t.daysLeft !== null && t.daysLeft <= 30).length;
+  const stopped = tot - act;
+  document.getElementById('kpiStrip').innerHTML = `
+    <div class="kpi"><div class="kl">🕌 ആകെ മദ്റസകൾ</div><div class="kv">${tot}</div></div>
+    <div class="kpi" style="background:#e6f7ef"><div class="kl">✅ സജീവം (Active)</div><div class="kv" style="color:#007965">${act}</div></div>
+    <div class="kpi" style="background:#fefce8"><div class="kl" style="color:#a16207">⏳ 30 ദിവസത്തിൽ തീരുന്നവ</div><div class="kv" style="color:#a16207">${expSoon}</div></div>
+    <div class="kpi" style="background:#fef2f2"><div class="kl" style="color:#dc2626">⛔ ലോക്ക് / Expired</div><div class="kv" style="color:#dc2626">${stopped}</div></div>`;
+}
+
+function renderTenants() {
+  const fs = document.getElementById('fStatus').value;
+  const q = document.getElementById('fSearch').value.trim().toLowerCase();
+  const list = TENANTS.filter(t => {
+    if (fs !== 'ALL' && t.effectiveStatus !== fs) return false;
+    if (q && !(t.tenantId.includes(q) || t.clientName.toLowerCase().includes(q) || (t.contactPhone || '').includes(q))) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    document.getElementById('tenantList').innerHTML = `<div style="text-align:center;padding:24px;color:#64748b;font-weight:700">മദ്റസകളൊന്നും കണ്ടെത്തിയില്ല. '➕ പുതിയ മദ്റസ ചേർക്കുക' വഴി ആദ്യ ക്ലയന്റിനെ ചേർക്കാം!</div>`;
+    return;
+  }
+
+  document.getElementById('tenantList').innerHTML = list.map(t => {
+    const isExp = t.effectiveStatus !== 'ACTIVE';
+    const isWarn = !isExp && t.daysLeft !== null && t.daysLeft <= 30;
+    const stCol = t.effectiveStatus === 'ACTIVE' ? '#007965' : '#dc2626';
+    const stLbl = t.effectiveStatus === 'ACTIVE' ? '✅ ACTIVE' : (t.effectiveStatus === 'EXPIRED' ? '⏳ EXPIRED' : '⛔ SUSPENDED');
+    const url = tenantUrl(t.tenantId);
+    const daysTxt = t.daysLeft !== null ? ` (${t.daysLeft >= 0 ? t.daysLeft + ' ദിവസം ബാക്കി' : Math.abs(t.daysLeft) + ' ദിവസം കഴിഞ്ഞു'})` : '';
+    return `
+      <div class="t-card ${isExp ? 'exp' : (isWarn ? 'warn' : '')}">
+        <div class="row-sb" style="margin-bottom:8px">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong style="font-size:15.5px;color:#00382e">${esc(t.clientName)}</strong>
+              <span class="badge" style="background:${stCol}">${stLbl}</span>
+              <span class="badge" style="background:#004d40">${esc(t.plan)}</span>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:#3e6d62;margin-top:3px">
+              🌐 ID: <code>${esc(t.tenantId)}</code> &nbsp;•&nbsp; 📅 കാലാവധി: ${esc(t.expiryDate || 'Unlimited')}${esc(daysTxt)} &nbsp;•&nbsp; 👤 Admin: ${esc(t.adminUser)}
+            </div>
+            ${t.notes ? `<div style="font-size:11.5px;color:#475569;margin-top:2px">📝 ${esc(t.notes)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔗 പോർട്ടൽ</a>
+            ${t.sheetUrl ? `<a href="${esc(t.sheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">📊 ഷീറ്റ്</a>` : ''}
+            <button type="button" class="btn btn-sm" onclick="quickRenew('${esc(t.tenantId)}')">🔄 +1 വർഷം</button>
+            <button type="button" class="btn btn-sm ${t.status === 'ACTIVE' ? 'btn-red' : ''}" onclick="toggleTenantStatus('${esc(t.tenantId)}','${t.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${t.status === 'ACTIVE' ? '⛔ ലോക്ക്' : '✅ തുറക്കുക'}</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal('${esc(t.tenantId)}')">✏️ എഡിറ്റ്</button>
+            <button type="button" class="btn btn-sm" onclick="sendRenewalWa('${esc(t.tenantId)}')">📲 WA</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function createTenant() {
+  const tid = document.getElementById('cTid').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  const clientName = document.getElementById('cName').value.trim();
+  const adminUser = document.getElementById('cUser').value.trim() || 'admin';
+  const adminPass = document.getElementById('cPass').value.trim();
+  if (!tid || !clientName || adminPass.length < 4) {
+    return toast('⚠️ Portal ID, മദ്റസ പേര്, കുറഞ്ഞത് 4 അക്ഷരമുള്ള അഡ്മിൻ പാസ്‌വേഡ് എന്നിവ നിർബന്ധമാണ്!');
+  }
+  const btn = document.getElementById('cSubmitBtn');
+  btn.disabled = true; btn.textContent = '⏳ പുതിയ ഗൂഗിൾ ഷീറ്റും പോർട്ടലും സൃഷ്ടിക്കുന്നു...';
+  try {
+    const payload = {
+      action: 'superCreateTenant',
+      token: SA_TOKEN,
+      tenantId: tid,
+      clientName: clientName,
+      madrasaCode: document.getElementById('cCode').value.trim() || tid.toUpperCase(),
+      madrasaName: clientName,
+      madrasaPlace: document.getElementById('cPlace').value.trim(),
+      adminUser: adminUser,
+      adminPass: adminPass,
+      plan: document.getElementById('cPlan').value,
+      expiryDate: document.getElementById('cExp').value,
+      defaultYear: document.getElementById('cYear').value.trim() || '2026-27',
+      contactPhone: document.getElementById('cPhone').value.trim(),
+      maxStudents: Number(document.getElementById('cMax').value) || 0,
+      existingSheetId: document.getElementById('cExistSheet').value.trim(),
+      notes: document.getElementById('cNotes').value.trim()
+    };
+    const data = await apiPost(payload);
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സൃഷ്ടിക്കാനായില്ല'));
+    TENANTS = data.tenants || TENANTS;
+    renderKpis(); renderTenants();
+
+    const url = tenantUrl(tid);
+    const phone = payload.contactPhone.replace(/[^0-9]/g, '');
+    LAST_CREATED_MSG =
+      `🎉 *${clientName} — ഓൺലൈൻ പരീക്ഷാ ഫല പോർട്ടൽ തയ്യാറായി!*\n\n` +
+      `🌐 *പോർട്ടൽ ലിങ്ക്:* ${url}\n` +
+      `🔒 *അഡ്മിൻ ലോഗിൻ (മുകളിലെ 🔒 ഐക്കൺ):*\n` +
+      `• Username: *${adminUser}*\n` +
+      `• Password: *${adminPass}*\n` +
+      `📦 *പ്ലാൻ:* ${payload.plan} (കാലാവധി: ${payload.expiryDate || 'Unlimited'})\n\n` +
+      `💡 അഡ്മിൻ പാനലിൽ കയറി പാസ്‌വേഡ് മാറ്റാനും, ക്ലാസ്സുകളും വിഷയങ്ങളും വിദ്യാർത്ഥികളെയും ചേർക്കാനും, ഉസ്താദുമാർക്ക് മാർക്ക് എൻട്രി PIN നൽകാനും സാധിക്കും.`;
+
+    document.getElementById('createdMsg').textContent = LAST_CREATED_MSG;
+    document.getElementById('createdWaBtn').href = (phone ? `https://wa.me/${phone}?text=` : 'https://wa.me/?text=') + encodeURIComponent(LAST_CREATED_MSG);
+    document.getElementById('createdBox').classList.remove('hidden');
+    ['cTid', 'cName', 'cCode', 'cPlace', 'cPass', 'cPhone', 'cExistSheet', 'cNotes'].forEach(id => { document.getElementById(id).value = ''; });
+    toast(`🎉 "${clientName}" പോർട്ടലും ഗൂഗിൾ ഷീറ്റും വിജയകരമായി സൃഷ്ടിച്ചു!`);
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 പുതിയ മദ്റസ പോർട്ടൽ സൃഷ്ടിക്കുക';
+  }
+}
+
+function copyCreatedMsg() {
+  if (!LAST_CREATED_MSG) return;
+  navigator.clipboard.writeText(LAST_CREATED_MSG).then(() => toast('📋 സന്ദേശം കോപ്പി ചെയ്തു!')).catch(() => toast('⚠️ കോപ്പി ചെയ്യാനായില്ല'));
+}
+
+async function toggleTenantStatus(tid, nextStatus) {
+  const data = await apiPost({ action: 'superUpdateTenant', token: SA_TOKEN, tenantId: tid, status: nextStatus });
+  if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'മാറ്റാനായില്ല'));
+  TENANTS = data.tenants || TENANTS;
+  renderKpis(); renderTenants();
+  toast(nextStatus === 'ACTIVE' ? `✅ ${tid} സജീവമാക്കി!` : `⛔ ${tid} ലോക്ക് ചെയ്തു!`);
+}
+
+async function quickRenew(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  const base = (t.expiryDate && new Date(t.expiryDate) > new Date()) ? new Date(t.expiryDate) : new Date();
+  base.setFullYear(base.getFullYear() + 1);
+  const nextExp = base.toISOString().slice(0, 10);
+  const data = await apiPost({ action: 'superUpdateTenant', token: SA_TOKEN, tenantId: tid, status: 'ACTIVE', expiryDate: nextExp });
+  if (!data || !data.ok) return toast('❌ പുതുക്കാനായില്ല');
+  TENANTS = data.tenants || TENANTS;
+  renderKpis(); renderTenants();
+  toast(`🔄 ${t.clientName}: കാലാവധി ${nextExp} വരെ പുതുക്കി!`);
+}
+
+function openEditModal(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  document.getElementById('eTitle').textContent = `✏️ എഡിറ്റ് — ${t.clientName} (${t.tenantId})`;
+  document.getElementById('eTid').value = t.tenantId;
+  document.getElementById('eName').value = t.clientName;
+  document.getElementById('eStatus').value = t.status;
+  document.getElementById('ePlan').value = t.plan;
+  document.getElementById('eExp').value = t.expiryDate || '';
+  document.getElementById('eMax').value = t.maxStudents || 0;
+  document.getElementById('eUser').value = t.adminUser || 'admin';
+  document.getElementById('ePass').value = '';
+  document.getElementById('ePhone').value = t.contactPhone || '';
+  document.getElementById('eNotes').value = t.notes || '';
+  document.getElementById('editModal').classList.remove('hidden');
+}
+
+async function saveTenantEdit() {
+  const data = await apiPost({
+    action: 'superUpdateTenant', token: SA_TOKEN,
+    tenantId: document.getElementById('eTid').value,
+    clientName: document.getElementById('eName').value.trim(),
+    status: document.getElementById('eStatus').value,
+    plan: document.getElementById('ePlan').value,
+    expiryDate: document.getElementById('eExp').value,
+    maxStudents: Number(document.getElementById('eMax').value) || 0,
+    adminUser: document.getElementById('eUser').value.trim(),
+    newAdminPass: document.getElementById('ePass').value.trim(),
+    contactPhone: document.getElementById('ePhone').value.trim(),
+    notes: document.getElementById('eNotes').value.trim()
+  });
+  if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സേവ് ചെയ്യാനായില്ല'));
+  TENANTS = data.tenants || TENANTS;
+  document.getElementById('editModal').classList.add('hidden');
+  renderKpis(); renderTenants();
+  toast('✅ മാറ്റങ്ങൾ സേവ് ചെയ്തു!');
+}
+
+function sendRenewalWa(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  const phone = String(t.contactPhone || '').replace(/[^0-9]/g, '');
+  const msg = `അസ്സലാമു അലൈക്കും,\n*${t.clientName}* മദ്റസയുടെ ഓൺലൈൻ റിസൾട്ട് പോർട്ടൽ (${tenantUrl(tid)}) വിവരങ്ങൾ:\n📅 കാലാവധി: *${t.expiryDate || 'Active'}*\n📦 പ്ലാൻ: *${t.plan}*\n\nസേവനം തടസ്സമില്ലാതെ തുടരാൻ വാർഷിക പുതുക്കൽ പൂർത്തിയാക്കുമല്ലോ.`;
+  window.open((phone ? `https://wa.me/${phone}?text=` : 'https://wa.me/?text=') + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+}
+
+function fillProviderForm() {
+  document.getElementById('pBrand').value = PROVIDER.brandName || '';
+  document.getElementById('pTag').value = PROVIDER.tagline || '';
+  document.getElementById('pWa').value = PROVIDER.supportWhatsApp || '';
+  document.getElementById('pBaseUrl').value = PROVIDER.portalBaseUrl || '';
+  document.getElementById('pTxt').value = PROVIDER.supportText || '';
+  document.getElementById('saNewU').value = SA_USER || 'superadmin';
+}
+
+async function saveProvider() {
+  const data = await apiPost({
+    action: 'superSaveProvider', token: SA_TOKEN,
+    provider: {
+      brandName: document.getElementById('pBrand').value.trim(),
+      tagline: document.getElementById('pTag').value.trim(),
+      supportWhatsApp: document.getElementById('pWa').value.trim(),
+      portalBaseUrl: document.getElementById('pBaseUrl').value.trim(),
+      supportText: document.getElementById('pTxt').value.trim()
+    }
+  });
+  if (!data || !data.ok) return toast('❌ സേവ് ചെയ്യാനായില്ല');
+  PROVIDER = data.provider || PROVIDER;
+  toast('✅ ബ്രാൻഡിംഗ് വിവരങ്ങൾ സേവ് ചെയ്തു!');
+}
+
+async function changeSuperCreds() {
+  const curP = document.getElementById('saCurP').value.trim();
+  const newU = document.getElementById('saNewU').value.trim();
+  const newP = document.getElementById('saNewP').value.trim();
+  if (!curP || !newU || newP.length < 6) return toast('⚠️ നിലവിലെ പാസ്‌വേഡും പുതിയ യൂസർനെയിമും കുറഞ്ഞത് 6 അക്ഷരമുള്ള പാസ്‌വേഡും നൽകുക');
+  const data = await apiPost({ action: 'superChangeCreds', token: SA_TOKEN, currentPass: curP, newUser: newU, newPass: newP });
+  if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'മാറ്റാനായില്ല'));
+  SA_USER = data.superUser || newU;
+  sessionStorage.setItem(SA_SESS_KEY, JSON.stringify({ token: SA_TOKEN, user: SA_USER }));
+  document.getElementById('saCurP').value = '';
+  document.getElementById('saNewP').value = '';
+  document.getElementById('saUserInfo').textContent = `👤 ലോഗിൻ: ${SA_USER}`;
+  toast('🔐 സൂപ്പർ അഡ്മിൻ ലോഗിൻ സുരക്ഷിതമായി അപ്‌ഡേറ്റ് ചെയ്തു!');
+}
+
+window.onload = function () {
+  document.getElementById('lApiUrl').value = API_URL;
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SA_SESS_KEY) || 'null');
+    if (s && s.token && API_URL) {
+      SA_TOKEN = s.token; SA_USER = s.user || 'superadmin';
+      loadDashboard(true);
+    }
+  } catch (e) {}
+};
+</script>
+</body>
+</html>
