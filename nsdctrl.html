@@ -39,6 +39,12 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
 .t-card{background:#f8fdfb;border:2px solid var(--bd);border-radius:15px;padding:13px;margin-bottom:10px}
 .t-card.exp{border-color:#fca5a5;background:#fff5f5}
 .t-card.warn{border-color:#facc15;background:#fefce8}
+.feat-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;margin:2px 3px 2px 0}
+.feat-on{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.feat-off{background:#f1f5f9;color:#94a3b8;border:1px solid #cbd5e1;text-decoration:line-through}
+.feat-chk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px;margin-top:8px}
+.feat-chk{display:flex;align-items:center;gap:8px;background:#f0f7f4;border:1.5px solid #c6e6d8;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;color:var(--dark)}
+.feat-chk input{width:17px;height:17px;accent-color:var(--teal);flex-shrink:0}
 .hidden{display:none!important}
 .modal-bg{position:fixed;inset:0;background:rgba(0,32,26,.8);display:flex;align-items:center;justify-content:center;z-index:80;padding:14px;overflow-y:auto}
 .toast{position:fixed;bottom:16px;right:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:12px;border:2px solid var(--leaf);font-size:13px;font-weight:800;z-index:95;max-width:calc(100vw - 32px)}
@@ -89,6 +95,7 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
   <div class="tabs">
     <button type="button" class="tab active" id="st-1" onclick="showTab(1)">🕌 ക്ലയന്റ് മദ്റസകൾ</button>
     <button type="button" class="tab" id="st-2" onclick="showTab(2)">➕ പുതിയ മദ്റസ ചേർക്കുക</button>
+    <button type="button" class="tab" id="st-4" onclick="showTab(4)">📦 പ്ലാനുകൾ (Plans)</button>
     <button type="button" class="tab" id="st-3" onclick="showTab(3)">⚙️ ബ്രാൻഡിംഗ് &amp; സുരക്ഷ</button>
   </div>
 
@@ -124,11 +131,8 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
       <div><label class="lbl">🔑 ക്ലയന്റ് അഡ്മിൻ Password:</label><input id="cPass" class="inp" placeholder="ഉദാ: DH@2027"></div>
       <div>
         <label class="lbl">📦 പ്ലാൻ (Feature Plan):</label>
-        <select id="cPlan" class="inp">
-          <option value="PRO" selected>⭐ PRO (റിസൾട്ട് + പോസ്റ്റർ + ഉസ്താദ് എൻട്രി + ആർക്കൈവ്)</option>
-          <option value="PREMIUM">👑 PREMIUM (എല്ലാം + മൾട്ടി ബ്രാഞ്ച്)</option>
-          <option value="BASIC">🔹 BASIC (റിസൾട്ട് + ടോപ്പേഴ്‌സ് + ഹാജർ മാത്രം)</option>
-        </select>
+        <select id="cPlan" class="inp" onchange="onCreatePlanChange()"></select>
+        <div id="cPlanHint" style="font-size:11px;font-weight:700;color:#007965;margin-top:3px"></div>
       </div>
       <div><label class="lbl">📅 വാർഷിക കാലാവധി (Expiry Date):</label><input id="cExp" type="date" class="inp"></div>
       <div><label class="lbl">📅 ആദ്യ പരീക്ഷാ വർഷം:</label><input id="cYear" class="inp" value="2026-27"></div>
@@ -148,6 +152,18 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
         <a id="createdWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm">📲 WhatsApp-ൽ അയക്കുക</a>
       </div>
     </div>
+  </section>
+
+  <!-- TAB 4: DYNAMIC PLANS MANAGER (CREATE / EDIT / DELETE PLANS & FEATURES) -->
+  <section id="sp-4" class="card hidden">
+    <div class="row-sb" style="margin-bottom:10px">
+      <div>
+        <h2 style="font-size:16px;font-weight:900;color:var(--dark)">📦 പ്ലാനുകൾ &amp; സൗകര്യങ്ങൾ (Custom Plan Builder)</h2>
+        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-top:2px">ഓരോ പ്ലാനിലും ക്ലയന്റിന് നൽകേണ്ടതും നൽകണ്ടാത്തതുമായ സൗകര്യങ്ങൾ ടിക്ക് ചെയ്ത് പുതിയ പ്ലാനുകൾ നിർമ്മിക്കാനും നിലവിലുള്ളവ എഡിറ്റ് ചെയ്യാനും കഴിയും.</div>
+      </div>
+      <button type="button" class="btn" onclick="openPlanModal(-1)">➕ പുതിയ പ്ലാൻ നിർമ്മിക്കുക</button>
+    </div>
+    <div id="planList"></div>
   </section>
 
   <!-- TAB 3: PROVIDER BRANDING & SUPER ADMIN SECURITY -->
@@ -190,11 +206,7 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
       </div>
       <div>
         <label class="lbl">പ്ലാൻ:</label>
-        <select id="ePlan" class="inp">
-          <option value="BASIC">🔹 BASIC</option>
-          <option value="PRO">⭐ PRO</option>
-          <option value="PREMIUM">👑 PREMIUM</option>
-        </select>
+        <select id="ePlan" class="inp"></select>
       </div>
       <div><label class="lbl">കാലാവധി (Expiry Date):</label><input id="eExp" type="date" class="inp"></div>
       <div><label class="lbl">പരമാവധി കുട്ടികൾ (0=Unlimited):</label><input id="eMax" type="number" class="inp"></div>
@@ -210,6 +222,65 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
   </div>
 </div>
 
+<!-- PLAN BUILDER / EDITOR MODAL -->
+<div id="planModal" class="modal-bg hidden">
+  <div class="card" style="width:100%;max-width:560px;margin:14px auto;border:2.5px solid var(--leaf);max-height:92vh;overflow-y:auto">
+    <h3 id="pmTitle" style="font-size:17.5px;font-weight:900;color:var(--dark);margin-bottom:8px">📦 പുതിയ പ്ലാൻ നിർമ്മിക്കുക</h3>
+    <input type="hidden" id="pmIdx" value="-1">
+    <div class="grid2" style="gap:8px">
+      <div>
+        <label class="lbl">🏷️ പ്ലാൻ കോഡ് (ഇംഗ്ലീഷ് അക്ഷരം/അക്കം മാത്രം):</label>
+        <input id="pmCode" class="inp" style="text-transform:uppercase" placeholder="ഉദാ: STARTER / GOLD">
+      </div>
+      <div>
+        <label class="lbl">✨ പ്ലാൻ പേര് (Display Name):</label>
+        <input id="pmName" class="inp" placeholder="ഉദാ: ⭐ ഗോൾഡ് പ്ലാൻ">
+      </div>
+      <div>
+        <label class="lbl">💰 നിരക്ക് / ലേബൽ (Optional):</label>
+        <input id="pmPrice" class="inp" placeholder="ഉദാ: ₹1,499 / വർഷം">
+      </div>
+      <div>
+        <label class="lbl">👨‍🎓 ഡിഫോൾട്ട് കുട്ടികളുടെ പരിധി (0 = Unlimited):</label>
+        <input id="pmMaxStu" type="number" min="0" class="inp" value="0">
+      </div>
+    </div>
+
+    <div class="row-sb" style="margin-top:12px;padding-top:10px;border-top:1.5px solid var(--bd)">
+      <strong style="font-size:13px;color:var(--dark)">✅ ഈ പ്ലാനിൽ നൽകേണ്ട സൗകര്യങ്ങൾ തിരഞ്ഞെടുക്കുക:</strong>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="setPlanAllFeats(true)">✅ എല്ലാം ഓൺ</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setPlanAllFeats(false)">⬜ എല്ലാം ഓഫ്</button>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:#3e6d62;margin-top:3px">*(🔍 റിസൾട്ട് പരിശോധന, ക്ലാസ്സ് &amp; വിഷയങ്ങൾ, വിദ്യാർത്ഥി എൻട്രി, ക്ലൗഡ് സിങ്ക് എന്നിവ എല്ലാ പ്ലാനിലും അടിസ്ഥാനമായി ഉണ്ടായിരിക്കും.)*</div>
+
+    <div class="feat-chk-grid" id="pmFeatGrid"></div>
+
+    <div id="pmBranchLimitWrap" class="hidden" style="margin-top:10px;background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:11px;padding:9px 11px">
+      <label class="lbl" style="margin-top:0">🕌 പരമാവധി മദ്റസ ബ്രാഞ്ചുകൾ (0 = Unlimited):</label>
+      <input id="pmMaxBr" type="number" min="0" class="inp" value="0">
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('planModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" id="pmSaveBtn" class="btn btn-sm" onclick="savePlanModal()">💾 പ്ലാൻ സേവ് ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE PLAN CONFIRM MODAL -->
+<div id="delPlanModal" class="modal-bg hidden">
+  <div class="card" style="width:100%;max-width:390px;margin:0;border:2.5px solid var(--danger)">
+    <h3 style="font-size:17px;font-weight:900;color:#991b1b;margin-bottom:8px">⚠️ പ്ലാൻ നീക്കം ചെയ്യണോ?</h3>
+    <p id="delPlanTxt" style="font-size:13px;font-weight:700;color:#334155"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('delPlanModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-red btn-sm" onclick="confirmDeletePlan()">🗑️ നീക്കം ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGZi9uxZZnuD0aAFI52SNGY67hHGsbuAiiJ0XOE_Bxc_Y-cGJRbrDbefHDMeS1PpLN/exec";
 const SA_SESS_KEY = 'nsd_saas_super_sess_v1';
@@ -217,8 +288,32 @@ let API_URL = localStorage.getItem('nsd_saas_api_url') || (MASTER_SCRIPT_URL.sta
 let SA_TOKEN = '';
 let SA_USER = 'superadmin';
 let PROVIDER = {};
+let PLANS = [];
 let TENANTS = [];
 let LAST_CREATED_MSG = '';
+let PENDING_DEL_PLAN_IDX = -1;
+
+const PLAN_FEATURES_META = [
+  { key: 'toppers', label: '🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്' },
+  { key: 'attendance', label: '📅 ഹാജർ പട്ടിക' },
+  { key: 'resultDownload', label: '📥 റിസൾട്ട് PNG / PDF ഡൗൺലോഡ്' },
+  { key: 'topperPoster', label: '🖼️ ടോപ്പർ പോസ്റ്റർ സ്റ്റുഡിയോ' },
+  { key: 'annPoster', label: '📢 അനൗൺസ്മെന്റ് പോസ്റ്റർ & QR' },
+  { key: 'teacherPortal', label: '👳‍♂️ ടീച്ചർ മാർക്ക് എൻട്രി (PIN)' },
+  { key: 'scheduleLock', label: '⏳ പബ്ലിഷിംഗ് ഷെഡ്യൂൾ (Countdown)' },
+  { key: 'multiYear', label: '📅 വർഷങ്ങൾ (Archive & Promotion)' },
+  { key: 'classReports', label: '📋 ക്ലാസ്സ് സമ്മറി & സ്റ്റുഡന്റ് PDF' },
+  { key: 'customLogo', label: '🎨 സ്വന്തം മദ്റസ ലോഗോ അപ്‌ലോഡ്' },
+  { key: 'multiBranch', label: '🕌 മൾട്ടി-ബ്രാഞ്ച് (ഒന്നിലധികം മദ്റസ)' }
+];
+
+function fallbackDefaultPlans() {
+  return [
+    { code: 'BASIC', name: '🔹 BASIC', price: '₹999 / വർഷം', maxStudents: 250, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: false, annPoster: false, teacherPortal: false, scheduleLock: false, multiYear: false, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PRO', name: '⭐ PRO', price: '₹1,999 / വർഷം', maxStudents: 0, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PREMIUM', name: '👑 PREMIUM', price: '₹2,999 / വർഷം', maxStudents: 0, maxBranches: 0, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, classReports: true, customLogo: true, multiBranch: true } }
+  ];
+}
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function toast(msg) {
@@ -280,7 +375,7 @@ async function doSuperLogin() {
     }
     SA_TOKEN = data.token; SA_USER = data.superUser || u;
     sessionStorage.setItem(SA_SESS_KEY, JSON.stringify({ token: SA_TOKEN, user: SA_USER }));
-    PROVIDER = data.provider || {}; TENANTS = data.tenants || [];
+    PROVIDER = data.provider || {}; PLANS = (Array.isArray(data.plans) && data.plans.length) ? data.plans : fallbackDefaultPlans(); TENANTS = data.tenants || [];
     openDash();
     toast('👑 സൂപ്പർ അഡ്മിൻ ലോഗിൻ വിജയിച്ചു!');
   } catch (e) {
@@ -297,6 +392,8 @@ function openDash() {
   document.getElementById('saUserInfo').textContent = `👤 ലോഗിൻ: ${SA_USER}`;
   document.getElementById('cExp').value = document.getElementById('cExp').value || defaultOneYearExpiry();
   fillProviderForm();
+  renderPlanSelects();
+  renderPlans();
   renderKpis();
   renderTenants();
 }
@@ -310,7 +407,7 @@ async function loadDashboard(silent = true) {
       return toast('❌ ' + ((data && data.error) || 'ലോഡ് ചെയ്യാനായില്ല'));
     }
     SA_USER = data.superUser || SA_USER;
-    PROVIDER = data.provider || {}; TENANTS = data.tenants || [];
+    PROVIDER = data.provider || {}; PLANS = (Array.isArray(data.plans) && data.plans.length) ? data.plans : fallbackDefaultPlans(); TENANTS = data.tenants || [];
     openDash();
     if (!silent) toast('🔄 ഡാഷ്ബോർഡ് പുതുക്കി!');
   } catch (e) {
@@ -329,9 +426,9 @@ function doSuperLogout(silent = false) {
 }
 
 function showTab(n) {
-  [1, 2, 3].forEach(i => {
-    document.getElementById('sp-' + i).classList.toggle('hidden', i !== n);
-    document.getElementById('st-' + i).classList.toggle('active', i === n);
+  [1, 2, 3, 4].forEach(i => {
+    document.getElementById('sp-' + i)?.classList.toggle('hidden', i !== n);
+    document.getElementById('st-' + i)?.classList.toggle('active', i === n);
   });
 }
 
@@ -479,6 +576,7 @@ async function quickRenew(tid) {
 
 function openEditModal(tid) {
   const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  renderPlanSelects(t.plan);
   document.getElementById('eTitle').textContent = `✏️ എഡിറ്റ് — ${t.clientName} (${t.tenantId})`;
   document.getElementById('eTid').value = t.tenantId;
   document.getElementById('eName').value = t.clientName;
@@ -559,6 +657,204 @@ async function changeSuperCreds() {
   document.getElementById('saNewP').value = '';
   document.getElementById('saUserInfo').textContent = `👤 ലോഗിൻ: ${SA_USER}`;
   toast('🔐 സൂപ്പർ അഡ്മിൻ ലോഗിൻ സുരക്ഷിതമായി അപ്‌ഡേറ്റ് ചെയ്തു!');
+}
+
+
+/* ==================== DYNAMIC PLAN BUILDER FUNCTIONS ==================== */
+function getPlanByCode(code) {
+  const c = String(code || '').trim().toUpperCase();
+  return PLANS.find(p => p.code === c) || PLANS[0] || null;
+}
+
+function renderPlanSelects(forceCode) {
+  if (!PLANS.length) PLANS = fallbackDefaultPlans();
+  const cSel = document.getElementById('cPlan');
+  const eSel = document.getElementById('ePlan');
+  const prevC = cSel ? cSel.value : '';
+  const opts = PLANS.map(p => {
+    const pr = p.price ? ` (${p.price})` : '';
+    return `<option value="${esc(p.code)}">${esc(p.name)}${esc(pr)}</option>`;
+  }).join('');
+  if (cSel) {
+    cSel.innerHTML = opts;
+    if (prevC && PLANS.some(p => p.code === prevC)) cSel.value = prevC;
+    else if (PLANS.some(p => p.code === 'PRO')) cSel.value = 'PRO';
+    onCreatePlanChange();
+  }
+  if (eSel) {
+    let eOpts = opts;
+    if (forceCode && !PLANS.some(p => p.code === forceCode)) {
+      eOpts += `<option value="${esc(forceCode)}">${esc(forceCode)} (Legacy)</option>`;
+    }
+    eSel.innerHTML = eOpts;
+  }
+}
+
+function onCreatePlanChange() {
+  const code = document.getElementById('cPlan')?.value;
+  const p = getPlanByCode(code);
+  const hint = document.getElementById('cPlanHint');
+  const maxInp = document.getElementById('cMax');
+  if (!p) return;
+  if (maxInp) maxInp.value = p.maxStudents || 0;
+  if (hint) {
+    const onCount = PLAN_FEATURES_META.filter(f => p.features && p.features[f.key]).length;
+    const stuTxt = p.maxStudents > 0 ? `പരമാവധി ${p.maxStudents} കുട്ടികൾ` : 'Unlimited കുട്ടികൾ';
+    const brTxt = p.features && p.features.multiBranch ? (p.maxBranches > 0 ? `${p.maxBranches} ബ്രാഞ്ച്` : 'Unlimited ബ്രാഞ്ച്') : '1 മദ്റസ';
+    hint.textContent = `✅ ${onCount}/${PLAN_FEATURES_META.length} സൗകര്യങ്ങൾ • ${stuTxt} • ${brTxt}`;
+  }
+}
+
+function renderPlans() {
+  const wrap = document.getElementById('planList');
+  if (!wrap) return;
+  if (!PLANS.length) PLANS = fallbackDefaultPlans();
+  wrap.innerHTML = PLANS.map((p, idx) => {
+    const usersCnt = TENANTS.filter(t => String(t.plan || '').toUpperCase() === p.code).length;
+    const stuTxt = p.maxStudents > 0 ? `👨‍🎓 പരമാവധി ${p.maxStudents} കുട്ടികൾ` : '👨‍🎓 Unlimited കുട്ടികൾ';
+    const brTxt = (p.features && p.features.multiBranch)
+      ? (p.maxBranches > 0 ? `🕌 പരമാവധി ${p.maxBranches} ബ്രാഞ്ച്` : '🕌 Unlimited ബ്രാഞ്ചുകൾ')
+      : '🕌 1 മദ്റസ മാത്രം';
+    const chips = PLAN_FEATURES_META.map(f => {
+      const on = !!(p.features && p.features[f.key]);
+      return `<span class="feat-chip ${on ? 'feat-on' : 'feat-off'}">${on ? '✅' : '✖️'} ${esc(f.label)}</span>`;
+    }).join('');
+    return `
+      <div class="t-card">
+        <div class="row-sb" style="margin-bottom:8px">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong style="font-size:16px;color:var(--dark)">${esc(p.name)}</strong>
+              <span class="badge" style="background:#004d40">${esc(p.code)}</span>
+              ${p.price ? `<span class="badge" style="background:#eab308;color:#422006">${esc(p.price)}</span>` : ''}
+              <span class="badge" style="background:#3e6d62">${usersCnt} ക്ലയന്റുകൾ</span>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:#007965;margin-top:4px">${stuTxt} &nbsp;•&nbsp; ${brTxt}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openPlanModal(${idx})">✏️ എഡിറ്റ്</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="clonePlan(${idx})">📋 കോപ്പി</button>
+            <button type="button" class="btn btn-red btn-sm" onclick="askDeletePlan(${idx})">🗑️</button>
+          </div>
+        </div>
+        <div style="margin-top:6px">${chips}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleBranchLimitBox() {
+  const chk = document.getElementById('pf-multiBranch');
+  const box = document.getElementById('pmBranchLimitWrap');
+  if (box) box.classList.toggle('hidden', !(chk && chk.checked));
+}
+
+function setPlanAllFeats(val) {
+  PLAN_FEATURES_META.forEach(f => {
+    const el = document.getElementById('pf-' + f.key);
+    if (el) el.checked = !!val;
+  });
+  toggleBranchLimitBox();
+}
+
+function openPlanModal(idx, presetObj) {
+  const isEdit = idx >= 0 && PLANS[idx];
+  const src = presetObj || (isEdit ? PLANS[idx] : {
+    code: '', name: '', price: '', maxStudents: 0, maxBranches: 0,
+    features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: false, teacherPortal: false, scheduleLock: true, multiYear: false, classReports: true, customLogo: true, multiBranch: false }
+  });
+  document.getElementById('pmIdx').value = String(isEdit ? idx : -1);
+  document.getElementById('pmTitle').textContent = isEdit ? `✏️ പ്ലാൻ എഡിറ്റ് — ${src.name} (${src.code})` : '📦 പുതിയ പ്ലാൻ നിർമ്മിക്കുക';
+  const codeInp = document.getElementById('pmCode');
+  codeInp.value = src.code || '';
+  codeInp.disabled = isEdit;
+  document.getElementById('pmName').value = src.name || '';
+  document.getElementById('pmPrice').value = src.price || '';
+  document.getElementById('pmMaxStu').value = src.maxStudents || 0;
+  document.getElementById('pmMaxBr').value = src.maxBranches || 0;
+
+  document.getElementById('pmFeatGrid').innerHTML = PLAN_FEATURES_META.map(f => {
+    const checked = !!(src.features && src.features[f.key]);
+    const extra = f.key === 'multiBranch' ? ' onchange="toggleBranchLimitBox()"' : '';
+    return `<label class="feat-chk"><input type="checkbox" id="pf-${f.key}" ${checked ? 'checked' : ''}${extra}><span>${esc(f.label)}</span></label>`;
+  }).join('');
+  toggleBranchLimitBox();
+  document.getElementById('planModal').classList.remove('hidden');
+}
+
+function clonePlan(idx) {
+  const p = PLANS[idx]; if (!p) return;
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.code = p.code + '_2';
+  copy.name = p.name + ' Copy';
+  openPlanModal(-1, copy);
+}
+
+async function savePlanModal() {
+  const idx = parseInt(document.getElementById('pmIdx').value, 10);
+  const code = document.getElementById('pmCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const name = document.getElementById('pmName').value.trim();
+  const price = document.getElementById('pmPrice').value.trim();
+  const maxStudents = Math.max(0, parseInt(document.getElementById('pmMaxStu').value, 10) || 0);
+  const features = {};
+  PLAN_FEATURES_META.forEach(f => {
+    features[f.key] = !!document.getElementById('pf-' + f.key)?.checked;
+  });
+  const maxBranches = features.multiBranch ? Math.max(0, parseInt(document.getElementById('pmMaxBr').value, 10) || 0) : 1;
+
+  if (!code || code.length < 2) return toast('⚠️ ശരിയായ പ്ലാൻ കോഡ് നൽകുക (ഉദാ: STARTER)');
+  if (!name) return toast('⚠️ പ്ലാനിന് ഒരു പേര് നൽകുക!');
+  if (idx < 0 && PLANS.some(p => p.code === code)) return toast(`⚠️ "${code}" എന്ന പ്ലാൻ ഇതിനകം നിലവിലുണ്ട്!`);
+
+  const nextPlans = JSON.parse(JSON.stringify(PLANS));
+  const obj = { code, name, price, maxStudents, maxBranches, features };
+  if (idx >= 0) nextPlans[idx] = obj;
+  else nextPlans.push(obj);
+
+  const btn = document.getElementById('pmSaveBtn');
+  btn.disabled = true; btn.textContent = '⏳ സേവ് ചെയ്യുന്നു...';
+  try {
+    const data = await apiPost({ action: 'superSavePlans', token: SA_TOKEN, plans: nextPlans });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സേവ് ചെയ്യാനായില്ല'));
+    PLANS = data.plans || nextPlans;
+    document.getElementById('planModal').classList.add('hidden');
+    renderPlans();
+    renderPlanSelects();
+    renderTenants();
+    toast(`✅ "${name}" പ്ലാൻ സേവ് ചെയ്തു — എല്ലാ ക്ലയന്റുകളിലും തനിയെ അപ്‌ഡേറ്റ് ആകും!`);
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '💾 പ്ലാൻ സേവ് ചെയ്യുക';
+  }
+}
+
+function askDeletePlan(idx) {
+  if (PLANS.length <= 1) return toast('⚠️ കുറഞ്ഞത് ഒരു പ്ലാനെങ്കിലും ഉണ്ടായിരിക്കണം!');
+  const p = PLANS[idx]; if (!p) return;
+  const used = TENANTS.filter(t => String(t.plan || '').toUpperCase() === p.code).length;
+  if (used > 0) {
+    return toast(`⚠️ ഈ പ്ലാൻ നിലവിൽ ${used} മദ്റസകൾ ഉപയോഗിക്കുന്നുണ്ട്! ആദ്യം അവരുടെ പ്ലാൻ മാറ്റിയ ശേഷം നീക്കം ചെയ്യുക.`);
+  }
+  PENDING_DEL_PLAN_IDX = idx;
+  document.getElementById('delPlanTxt').textContent = `"${p.name}" (${p.code}) എന്ന പ്ലാൻ പൂർണ്ണമായി നീക്കം ചെയ്യണോ?`;
+  document.getElementById('delPlanModal').classList.remove('hidden');
+}
+
+async function confirmDeletePlan() {
+  document.getElementById('delPlanModal').classList.add('hidden');
+  if (PENDING_DEL_PLAN_IDX < 0 || PLANS.length <= 1) return;
+  const nextPlans = PLANS.filter((_, i) => i !== PENDING_DEL_PLAN_IDX);
+  PENDING_DEL_PLAN_IDX = -1;
+  try {
+    const data = await apiPost({ action: 'superSavePlans', token: SA_TOKEN, plans: nextPlans });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'നീക്കം ചെയ്യാനായില്ല'));
+    PLANS = data.plans || nextPlans;
+    renderPlans();
+    renderPlanSelects();
+    toast('🗑️ പ്ലാൻ നീക്കം ചെയ്തു!');
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  }
 }
 
 window.onload = function () {

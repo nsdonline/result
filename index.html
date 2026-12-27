@@ -447,12 +447,12 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
         </div>
       </div>
       <div class="grid2" style="margin-bottom:14px">
-        <div class="tog-row"><div><strong>🔍 റിസൾട്ട് പരിശോധിക്കാം</strong><div id="vs-result" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-result" onchange="setVis('result',this.checked)"><span class="slid"></span></label></div>
-        <div class="tog-row"><div><strong>🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്</strong><div id="vs-toppers" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-toppers" onchange="setVis('toppers',this.checked)"><span class="slid"></span></label></div>
-        <div class="tog-row"><div><strong>🖼️ ടോപ്പർ പോസ്റ്റർ</strong><div id="vs-poster" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-poster" onchange="setVis('poster',this.checked)"><span class="slid"></span></label></div>
-        <div class="tog-row"><div><strong>📅 ഹാജർ പട്ടിക</strong><div id="vs-attendance" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-attendance" onchange="setVis('attendance',this.checked)"><span class="slid"></span></label></div>
+        <div class="tog-row" id="togRow-result"><div><strong>🔍 റിസൾട്ട് പരിശോധിക്കാം</strong><div id="vs-result" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-result" onchange="setVis('result',this.checked)"><span class="slid"></span></label></div>
+        <div class="tog-row" id="togRow-toppers"><div><strong>🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്</strong><div id="vs-toppers" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-toppers" onchange="setVis('toppers',this.checked)"><span class="slid"></span></label></div>
+        <div class="tog-row" id="togRow-poster"><div><strong>🖼️ ടോപ്പർ പോസ്റ്റർ</strong><div id="vs-poster" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-poster" onchange="setVis('poster',this.checked)"><span class="slid"></span></label></div>
+        <div class="tog-row" id="togRow-attendance"><div><strong>📅 ഹാജർ പട്ടിക</strong><div id="vs-attendance" style="font-size:11.5px;font-weight:800"></div></div><label class="sw"><input type="checkbox" id="sw-attendance" onchange="setVis('attendance',this.checked)"><span class="slid"></span></label></div>
       </div>
-      <div style="background:#f0f7f4;border:2px solid #95d5b2;border-radius:14px;padding:14px">
+      <div id="aSchedBox" style="background:#f0f7f4;border:2px solid #95d5b2;border-radius:14px;padding:14px">
         <div class="row-sb">
           <div>
             <strong style="color:#004d40">⏳ പബ്ലിഷിംഗ് ഷെഡ്യൂൾ (Live Countdown Lock)</strong>
@@ -565,7 +565,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
         <div><label class="lbl">പരീക്ഷാ തലക്കെട്ട് (Exam Title):</label><input id="aExam" class="inp" oninput="CFG.examTitle=this.value;onAdminMutate();refreshUI()"></div>
         <div><label class="lbl">വെബ്സൈറ്റ് ഫൂട്ടർ:</label><input id="aWebFoot" class="inp" oninput="CFG.webFooter=this.value;onAdminMutate();refreshUI()"></div>
       </div>
-      <div style="margin-top:12px;background:#f0f7f4;padding:12px;border-radius:12px;border:1.5px solid #c6e6d8;max-width:520px">
+      <div id="aLogoCard" style="margin-top:12px;background:#f0f7f4;padding:12px;border-radius:12px;border:1.5px solid #c6e6d8;max-width:520px">
         <strong style="font-size:13px;color:#004d40">🖼️ മദ്റസ ലോഗോ (Optional — ഒഴിച്ചിട്ടാൽ ലോഗോ ഇല്ലാതെ കാണിക്കും)</strong>
         <label class="lbl">📤 ഫയൽ അപ്‌ലോഡ് (ഓട്ടോ-കംപ്രസ്സ് &lt;18KB):</label>
         <div style="display:flex;gap:6px"><input type="file" accept="image/*" class="inp" onchange="uploadCompressedImg(event,'logo',220)"><button type="button" class="btn btn-red" style="margin-top:4px" title="ലോഗോ നീക്കം ചെയ്യുക" onclick="resetLogo()">🗑️</button></div>
@@ -671,8 +671,9 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
     <div class="card a-pane hidden" id="aPane-5">
       <div class="sec-h">
         <span>🕌 5. മദ്റസ ബ്രാഞ്ചുകൾ (Add / Edit / Delete)</span>
-        <button type="button" class="btn" onclick="addBranch()">+ പുതിയ മദ്റസ</button>
+        <button type="button" id="addBranchBtn" class="btn" onclick="addBranch()">+ പുതിയ മദ്റസ</button>
       </div>
+      <div id="branchLimitNote" class="hidden" style="background:#fefce8;border:1.5px solid #facc15;border-radius:11px;padding:8px 11px;font-size:12px;font-weight:800;color:#854d0e;margin-bottom:10px"></div>
       <div style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:700;color:#06362d;margin-bottom:10px">
         💡 <strong>'മദ്റസ തിരഞ്ഞെടുക്കുക' ബട്ടൺ പേര് (ചുരുക്കപ്പേര്):</strong> ഇവിടെ നൽകുന്ന ചെറിയ പേര് മുകളിലെ <em>'മദ്റസ തിരഞ്ഞെടുക്കുക'</em> ബട്ടണിൽ മാത്രമേ കാണിക്കൂ. ഹെഡറിലും റിസൾട്ട് കാർഡിലും പോസ്റ്ററുകളിലും മദ്റസയുടെ പൂർണ്ണ പേരും സ്ഥലവും കോഡും മാറ്റമില്ലാതെ കാണിക്കും.
       </div>
@@ -811,6 +812,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
               <span class="badge" style="background:#002620;border:1px solid #fde047;color:#fde047" id="aSubTidBadge">ID: —</span>
             </div>
             <div id="aSubExpTxt" style="font-size:13.5px;font-weight:900;margin-top:6px;color:#d6f5e3">📅 കാലാവധി പരിശോധിക്കുന്നു...</div>
+            <div id="aSubFeatTxt" style="font-size:11.5px;font-weight:700;margin-top:5px;color:#a8e69a"></div>
           </div>
           <a id="aSubSupportBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-leaf hidden" style="text-decoration:none;font-size:12.5px">💬 സപ്പോർട്ട് / പുതുക്കാൻ</a>
         </div>
@@ -1468,7 +1470,7 @@ function loadAssetImage(src, onReady) {
 }
 
 function syncAssetImages() {
-  const clientLogoSrc = safeImgSrc(CFG.logo, '');
+  const clientLogoSrc = hasFeat('customLogo') ? safeImgSrc(CFG.logo, '') : '';
   if (!clientLogoSrc) {
     logoImgObj = null;
     drawTopperPoster();
@@ -1670,29 +1672,110 @@ function goToSaasLanding() {
   window.location.href = window.location.pathname || '/';
 }
 
+function hasFeat(key) {
+  if (!TENANT_META) return true;
+  if (TENANT_META.features && typeof TENANT_META.features === 'object' && key in TENANT_META.features) {
+    return TENANT_META.features[key] !== false;
+  }
+  const plan = String(TENANT_META.plan || 'PRO').toUpperCase();
+  if (plan === 'BASIC' && ['topperPoster', 'annPoster', 'teacherPortal', 'scheduleLock', 'multiYear', 'multiBranch'].includes(key)) return false;
+  if (plan === 'PRO' && key === 'multiBranch') return false;
+  return true;
+}
+
+function getMaxBranchesAllowed() {
+  if (!hasFeat('multiBranch')) return 1;
+  return (TENANT_META && Number(TENANT_META.maxBranches) > 0) ? Number(TENANT_META.maxBranches) : 0;
+}
+
+function isTabAllowedByPlan(tab) {
+  if (tab === 'toppers') return hasFeat('toppers');
+  if (tab === 'poster') return hasFeat('topperPoster');
+  if (tab === 'attendance') return hasFeat('attendance');
+  return true;
+}
+
 function applyTenantMeta(meta) {
   if (!meta) return;
   TENANT_META = meta;
   if (meta.provider) updateProviderLinks(meta.provider);
-  const plan = String(meta.plan || 'PRO').toUpperCase();
-  const isBasic = plan === 'BASIC';
+  const planName = meta.planName || `${String(meta.plan || 'PRO').toUpperCase()} PLAN`;
   const pBadge = document.getElementById('aSubPlanBadge');
   const tBadge = document.getElementById('aSubTidBadge');
   const eTxt = document.getElementById('aSubExpTxt');
-  if (pBadge) pBadge.textContent = `${plan} PLAN`;
+  const fTxt = document.getElementById('aSubFeatTxt');
+  if (pBadge) pBadge.textContent = planName;
   if (tBadge) tBadge.textContent = `ID: ${meta.tenantId || TENANT_ID}`;
+  const maxBr = getMaxBranchesAllowed();
+  const brInfo = maxBr === 1 ? '1 മദ്റസ' : (maxBr > 1 ? `പരമാവധി ${maxBr} ബ്രാഞ്ച്` : 'Unlimited ബ്രാഞ്ച്');
+  const stuInfo = meta.maxStudents ? `പരമാവധി ${meta.maxStudents} കുട്ടികൾ` : 'Unlimited കുട്ടികൾ';
   if (eTxt) {
     if (meta.expiryDate) {
       const dTxt = meta.daysLeft !== null && meta.daysLeft !== undefined ? ` (${meta.daysLeft} ദിവസം ബാക്കി)` : '';
-      eTxt.textContent = `📅 കാലാവധി: ${meta.expiryDate}${dTxt}` + (meta.maxStudents ? ` • പരമാവധി ${meta.maxStudents} കുട്ടികൾ` : '');
+      eTxt.textContent = `📅 കാലാവധി: ${meta.expiryDate}${dTxt} • ${stuInfo} • ${brInfo}`;
     } else {
-      eTxt.textContent = '✅ സജീവ പ്ലാൻ (Unlimited Validity)';
+      eTxt.textContent = `✅ സജീവ പ്ലാൻ • ${stuInfo} • ${brInfo}`;
     }
   }
-  ['aTab-12', 'aTab-3', 'aTab-11'].forEach(id => {
-    document.getElementById(id)?.classList.toggle('hidden', isBasic);
+  if (fTxt) {
+    const labels = [
+      ['toppers', 'ടോപ്പേഴ്‌സ്'], ['attendance', 'ഹാജർ'], ['resultDownload', 'റിസൾട്ട് PDF/PNG'],
+      ['topperPoster', 'ടോപ്പർ പോസ്റ്റർ'], ['annPoster', 'അനൗൺസ്മെന്റ്'], ['teacherPortal', 'ടീച്ചർ എൻട്രി'],
+      ['scheduleLock', 'ഷെഡ്യൂൾ'], ['multiYear', 'ആർക്കൈവ്'], ['classReports', 'ക്ലാസ്സ് റിപ്പോർട്ട്'],
+      ['customLogo', 'ലോഗോ'], ['multiBranch', 'മൾട്ടി-ബ്രാഞ്ച്']
+    ];
+    const activeLbls = labels.filter(([k]) => hasFeat(k)).map(([, l]) => '✅ ' + l);
+    fTxt.textContent = activeLbls.length ? activeLbls.join('  •  ') : '🔍 റിസൾട്ട് പരിശോധന മാത്രം';
+  }
+
+  // Public Navigation Tabs gating
+  document.getElementById('nav-toppers')?.classList.toggle('hidden', !hasFeat('toppers'));
+  document.getElementById('nav-poster')?.classList.toggle('hidden', !hasFeat('topperPoster'));
+  document.getElementById('nav-attendance')?.classList.toggle('hidden', !hasFeat('attendance'));
+  if (!isTabAllowedByPlan(activeTab)) {
+    activeTab = 'result';
+    ['result', 'toppers', 'poster', 'attendance'].forEach(t => {
+      document.getElementById('nav-' + t)?.classList.toggle('active', t === 'result');
+    });
+  }
+
+  // Admin Tabs gating
+  const admTabGates = {
+    9: hasFeat('multiYear'),
+    12: hasFeat('topperPoster'),
+    3: hasFeat('annPoster'),
+    10: hasFeat('classReports'),
+    11: hasFeat('teacherPortal')
+  };
+  Object.entries(admTabGates).forEach(([tabId, allowed]) => {
+    document.getElementById('aTab-' + tabId)?.classList.toggle('hidden', !allowed);
   });
-  document.getElementById('nav-poster')?.classList.toggle('hidden', isBasic);
+  if (isAdminOpen && admTabGates[currentAdmTab] === false) {
+    showAdmTab(1, true);
+  }
+
+  // Inner Admin Controls gating
+  document.getElementById('togRow-toppers')?.classList.toggle('hidden', !hasFeat('toppers'));
+  document.getElementById('togRow-poster')?.classList.toggle('hidden', !hasFeat('topperPoster'));
+  document.getElementById('togRow-attendance')?.classList.toggle('hidden', !hasFeat('attendance'));
+  document.getElementById('aSchedBox')?.classList.toggle('hidden', !hasFeat('scheduleLock'));
+  document.getElementById('aLogoCard')?.classList.toggle('hidden', !hasFeat('customLogo'));
+
+  const addBrBtn = document.getElementById('addBranchBtn');
+  const brNote = document.getElementById('branchLimitNote');
+  const canAddBr = hasFeat('multiBranch') && (maxBr === 0 || CFG.madrasas.length < maxBr);
+  if (addBrBtn) addBrBtn.classList.toggle('hidden', !canAddBr);
+  if (brNote) {
+    if (!hasFeat('multiBranch')) {
+      brNote.textContent = '🔒 നിങ്ങളുടെ നിലവിലെ പ്ലാനിൽ 1 മദ്റസ മാത്രമേ അനുവദിക്കൂ. കൂടുതൽ ബ്രാഞ്ചുകൾ ചേർക്കാൻ പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക.';
+      brNote.classList.remove('hidden');
+    } else if (maxBr > 0 && CFG.madrasas.length >= maxBr) {
+      brNote.textContent = `🔒 നിങ്ങളുടെ പ്ലാൻ പരിധി (${maxBr} മദ്റസ ബ്രാഞ്ചുകൾ) പൂർത്തിയായി.`;
+      brNote.classList.remove('hidden');
+    } else {
+      brNote.classList.add('hidden');
+    }
+  }
 }
 
 async function smartPublicSync(silent = true) {
@@ -1932,6 +2015,7 @@ function clearStuPhoto() { stuPhotoObj = null; document.getElementById('stuPhoto
    SCHEDULE LOCK & SECTION VISIBILITY GATES
    ========================================================================== */
 function isSchedLocked() {
+  if (!hasFeat('scheduleLock')) return false;
   if (!CFG.schedule.enabled || !CFG.schedule.datetime) return false;
   const t = new Date(CFG.schedule.datetime).getTime();
   return !isNaN(t) && Date.now() < t;
@@ -1958,7 +2042,7 @@ function applyGates() {
     gCd.classList.remove('hidden');
     const m = getM();
     const cdLogoEl = document.getElementById('cdLogo');
-    const cdLogoSrc = safeImgSrc(CFG.logo, '');
+    const cdLogoSrc = hasFeat('customLogo') ? safeImgSrc(CFG.logo, '') : '';
     if (cdLogoSrc) {
       cdLogoEl.innerHTML = `<img src="${esc(cdLogoSrc)}" alt="${esc(m.name)}">`;
       cdLogoEl.classList.remove('hidden');
@@ -1979,6 +2063,11 @@ function applyGates() {
   if (!getActiveYears().length) {
     gOff.classList.remove('hidden');
     document.getElementById('offGateDesc').textContent = 'നിലവിൽ ആക്ടീവ് ആയ പരീക്ഷാ വർഷങ്ങളൊന്നും ലഭ്യമല്ല. അഡ്മിൻ പാനലിൽ വർഷം ആക്ടീവ് ആക്കുമ്പോൾ വിവരങ്ങൾ ലഭ്യമാകും.';
+    return;
+  }
+  if (!isTabAllowedByPlan(activeTab)) {
+    gOff.classList.remove('hidden');
+    document.getElementById('offGateDesc').textContent = `${TAB_TITLES[activeTab]} ഈ പ്ലാനിൽ ലഭ്യമല്ല.`;
     return;
   }
   if (!CFG.visibility[activeTab]) {
@@ -2107,11 +2196,11 @@ function refreshUI() {
   const actYears = getActiveYears();
   const showYrSel = actYears.length > 1;
   const yrTitle = getExamTitleForYear(activeYear);
-  const logoSrc = safeImgSrc(CFG.logo, '');
+  const logoSrc = hasFeat('customLogo') ? safeImgSrc(CFG.logo, '') : '';
 
   document.getElementById('hdrPortal').textContent = CFG.portalName || 'NSD Online';
   const tBtn = document.getElementById('teacherHdrBtn');
-  if (tBtn) tBtn.classList.toggle('hidden', !(CFG.teacherPortal && CFG.teacherPortal.enabled));
+  if (tBtn) tBtn.classList.toggle('hidden', !(hasFeat('teacherPortal') && CFG.teacherPortal && CFG.teacherPortal.enabled));
   const hdrLogoEl = document.getElementById('hdrLogo');
   if (logoSrc) {
     hdrLogoEl.innerHTML = `<img src="${esc(logoSrc)}" alt="${esc(m.name)}">`;
@@ -2321,7 +2410,7 @@ function renderGradeCard(stu, m) {
     <div class="card" style="border:2.5px solid #72b863">
       <!-- 1. Center-Aligned Madrasa Details -->
       <div style="background:linear-gradient(135deg,#004d40,#007965);color:#fff;padding:18px 14px;border-radius:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px">
-        ${safeImgSrc(CFG.logo, '') ? `<div class="logo-box" style="width:68px;height:68px;border-radius:16px"><img src="${esc(safeImgSrc(CFG.logo, ''))}" alt="${esc(m.name)}"></div>` : ''}
+        ${(hasFeat('customLogo') && safeImgSrc(CFG.logo, '')) ? `<div class="logo-box" style="width:68px;height:68px;border-radius:16px"><img src="${esc(safeImgSrc(CFG.logo, ''))}" alt="${esc(m.name)}"></div>` : ''}
         <h3 style="font-size:21px;font-weight:900;margin-top:4px">${esc(m.name)}</h3>
         <div style="font-size:13px;color:#d6f5e3;font-weight:800">${esc(placeCode(m))}</div>
         <div style="font-size:12.5px;color:#a8e69a;font-weight:800">${esc(getExamTitleForYear(s.Year))}</div>
@@ -2356,11 +2445,11 @@ function renderGradeCard(stu, m) {
         <div class="stat-box at"><div class="sl">📅 ഹാജർ</div><div class="sv">${s.attStr}</div></div>
       </div>
 
-      <!-- Direct Download Buttons (NO window.print, NO footer) -->
-      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+      <!-- Direct Download Buttons (Plan-gated) -->
+      ${hasFeat('resultDownload') ? `<div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
         <button type="button" class="btn btn-leaf" onclick="downloadResult('png')">🖼️ Image Download (PNG)</button>
         <button type="button" class="btn btn-dark" onclick="downloadResult('pdf')">📥 PDF Download</button>
-      </div>
+      </div>` : ''}
     </div>`;
 }
 
@@ -4250,6 +4339,13 @@ function downloadStudentListPdf() {
 
 // CRUD Mutations
 function addBranch() {
+  const maxBr = getMaxBranchesAllowed();
+  if (!hasFeat('multiBranch')) {
+    return toast('🔒 നിങ്ങളുടെ പ്ലാനിൽ ഒരു മദ്റസ മാത്രമേ അനുവദിക്കൂ!');
+  }
+  if (maxBr > 0 && CFG.madrasas.length >= maxBr) {
+    return toast(`🔒 നിങ്ങളുടെ പ്ലാനിൽ പരമാവധി ${maxBr} മദ്റസ ബ്രാഞ്ചുകൾ മാത്രമേ അനുവദിക്കൂ!`);
+  }
   const c = 'NSD ' + Math.floor(1000 + Math.random() * 9000);
   CFG.madrasas.push({ code: c, name: 'പുതിയ മദ്റസ', place: 'സ്ഥലം', shortName: '', classes: ['Class 5'], classSubjects: { 'Class 5': DEFAULT_CLASS_SUBS() } });
   activeMadrasa = c; onAdminMutate(); refreshUI(); toast('✅ പുതിയ മദ്റസ ചേർത്തു!');
