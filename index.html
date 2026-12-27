@@ -1753,7 +1753,7 @@ function applyTenantMeta(meta) {
   if (fTxt) {
     const labels = [
       ['toppers', 'ടോപ്പേഴ്‌സ്'], ['attendance', 'ഹാജർ'], ['resultDownload', 'റിസൾട്ട് PDF/PNG'],
-      ['topperPoster', 'ടോപ്പർ പോസ്റ്റർ'], ['annPoster', 'അനൗൺസ്മെന്റ്'], ['teacherPortal', 'ടീച്ചർ എൻട്രി'],
+      ['topperPoster', 'ടോപ്പർ പോസ്റ്റർ'], ['annPoster', 'അനൗൺസ്മെന്റ്'], ['teacherPortal', 'ടീച്ചർ എൻട്രി'], ['sheetEntry', 'ക്ലാസ്സ് Google Sheet'],
       ['scheduleLock', 'ഷെഡ്യൂൾ'], ['multiYear', 'ആർക്കൈവ്'], ['promotion', 'പ്രമോഷൻ / TC'], ['classReports', 'ക്ലാസ്സ് റിപ്പോർട്ട്'],
       ['customLogo', 'ലോഗോ'], ['multiBranch', 'മൾട്ടി-ബ്രാഞ്ച്']
     ];
@@ -1908,7 +1908,7 @@ async function adminPullFromSheet(silent = false) {
     const res = await fetch(CLOUD_SYNC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ tenantId: TENANT_ID, action: 'adminPull', token: adminToken })
+      body: JSON.stringify({ tenantId: TENANT_ID, action: 'adminPull', token: adminToken, manual: !silent })
     });
     const data = await res.json();
     if (data && (data.suspended || data.notFound)) {

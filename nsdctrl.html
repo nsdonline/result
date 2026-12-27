@@ -147,6 +147,24 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
     </div>
     <label class="lbl">📝 കുറിപ്പ് (Notes — അഡ്മിന് മാത്രം):</label>
     <input id="cNotes" class="inp" placeholder="ഉദാ: ₹1500 ലഭിച്ചു / 1 വർഷം">
+
+    <div style="margin-top:12px;background:#f0f7f4;border:1.5px solid #95d5b2;border-radius:13px;padding:11px 12px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:var(--dark);cursor:pointer">
+        <input type="checkbox" id="cClassTabsChk" style="width:18px;height:18px;accent-color:var(--teal)" onchange="document.getElementById('cClassTabsOpts').classList.toggle('hidden',!this.checked)">
+        <span>📊 ഓരോ ക്ലാസ്സിനും വെവ്വേറെ Google Sheet മാർക്ക് എൻട്രി ടാബുകൾ കൂടി നിർമ്മിക്കുക</span>
+      </label>
+      <div id="cClassTabsOpts" class="hidden grid2" style="margin-top:8px">
+        <div>
+          <label class="lbl" style="margin-top:2px">🏫 ക്ലാസ്സുകൾ (കോമ ഇട്ട് നൽകുക):</label>
+          <input id="cClassList" class="inp" value="Class 1, Class 2, Class 3, Class 4, Class 5">
+        </div>
+        <div>
+          <label class="lbl" style="margin-top:2px">📧 ക്ലയന്റ് Gmail (ഷീറ്റ് എഡിറ്റ് അനുമതി നൽകാൻ — Optional):</label>
+          <input id="cClientEmail" class="inp" placeholder="madrasa@gmail.com">
+        </div>
+      </div>
+    </div>
+
     <button type="button" id="cSubmitBtn" class="btn" style="width:100%;margin-top:14px;padding:13px;font-size:15px" onclick="createTenant()">🚀 പുതിയ മദ്റസ പോർട്ടൽ സൃഷ്ടിക്കുക</button>
 
     <div id="createdBox" class="hidden" style="margin-top:14px;background:#00382e;color:#fff;padding:14px;border-radius:14px;border:2px solid #72b863">
@@ -237,7 +255,15 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
       <div><label class="lbl">പരമാവധി കുട്ടികൾ (0=പ്ലാൻ ഡിഫോൾട്ട്):</label><input id="eMax" type="number" min="0" class="inp"></div>
       <div><label class="lbl">🕌 പരമാവധി ബ്രാഞ്ചുകൾ (0=പ്ലാൻ ഡിഫോൾട്ട്, 1=ഒന്ന്):</label><input id="eMaxBr" type="number" min="0" class="inp"></div>
       <div><label class="lbl">ക്ലയന്റ് അഡ്മിൻ Username:</label><input id="eUser" class="inp"></div>
-      <div><label class="lbl">പുതിയ അഡ്മിൻ പാസ്‌വേഡ് (മാറ്റണമെങ്കിൽ മാത്രം):</label><input id="ePass" type="text" class="inp" placeholder="ഒഴിച്ചിട്ടാൽ മാറില്ല"></div>
+      <div>
+        <label class="lbl">നിലവിലെ പാസ്‌വേഡ് (ക്ലയന്റ് മാറ്റിയതും കാണാം):</label>
+        <div style="display:flex;gap:5px;margin-top:4px">
+          <input id="eCurPassView" type="password" class="inp" style="margin:0;background:#f8fafc" readonly placeholder="സേവ് ചെയ്തിട്ടില്ല">
+          <button type="button" class="btn btn-outline btn-sm" title="കാണുക / മറയ്ക്കുക" onclick="toggleEditPassEye()">👁️</button>
+          <button type="button" class="btn btn-outline btn-sm" title="കോപ്പി" onclick="copyEditPass()">📋</button>
+        </div>
+      </div>
+      <div style="grid-column:1 / -1"><label class="lbl">പുതിയ അഡ്മിൻ പാസ്‌വേഡ് നൽകാൻ (മാറ്റണമെങ്കിൽ മാത്രം):</label><input id="ePass" type="text" class="inp" placeholder="ഒഴിച്ചിട്ടാൽ നിലവിലുള്ള പാസ്‌വേഡ് മാറില്ല"></div>
     </div>
     <label class="lbl">WhatsApp നമ്പർ:</label><input id="ePhone" class="inp">
     <label class="lbl">കുറിപ്പ്:</label><input id="eNotes" class="inp">
@@ -318,6 +344,68 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
   </div>
 </div>
 
+
+<!-- CLASS-WISE GOOGLE SHEET CONTROL MODAL -->
+<div id="classSheetModal" class="modal-bg hidden">
+  <div class="card" style="width:100%;max-width:600px;margin:14px auto;border:2.5px solid var(--teal);max-height:92vh;overflow-y:auto">
+    <div class="row-sb" style="margin-bottom:8px">
+      <div>
+        <h3 id="csTitle" style="font-size:17.5px;font-weight:900;color:var(--dark)">📊 ക്ലാസ്സ് തിരിച്ചുള്ള Google Sheet എൻട്രി</h3>
+        <div id="csSub" style="font-size:12px;font-weight:700;color:#3e6d62"></div>
+      </div>
+      <a id="csOpenSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">📊 ഷീറ്റ് തുറക്കുക</a>
+    </div>
+    <input type="hidden" id="csTid">
+
+    <div id="csStatusBanner" style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;color:var(--dark);margin-bottom:12px">⏳ ലോഡ് ചെയ്യുന്നു...</div>
+
+    <!-- Section 1: Create / Update Class Tabs -->
+    <div style="background:#f8fdfb;border:1.5px solid var(--bd);border-radius:13px;padding:12px;margin-bottom:12px">
+      <strong style="font-size:13.5px;color:var(--dark)">1️⃣ ഓരോ ക്ലാസ്സിനും വെവ്വേറെ ഷീറ്റ് ടാബുകൾ തയ്യാറാക്കുക</strong>
+      <div style="font-size:11.5px;font-weight:700;color:#3e6d62;margin-top:2px">ഓരോ ക്ലാസ്സ് ടാബിലും വിഷയങ്ങൾ, പരമാവധി/പാസ്സ് മാർക്ക്, RollNo, Gender, RegNo, പേര്, രക്ഷിതാവ്, ഹാജർ, മാർക്കുകൾ, ഓട്ടോ Total / % / PASS-FAIL എന്നിവ തനിയെ സെറ്റ് ആകും. Config, Students, Summary, ഫോർമുലകൾ എന്നിവ സൂപ്പർ അഡ്മിൻ ലോക്കിൽ സുരക്ഷിതമായിരിക്കും.</div>
+      <div class="grid2" style="gap:8px;margin-top:8px">
+        <div>
+          <label class="lbl" style="margin-top:2px">🕌 മദ്റസ ബ്രാഞ്ച്:</label>
+          <select id="csMadSel" class="inp" onchange="onCsMadChange()"></select>
+        </div>
+        <div>
+          <label class="lbl" style="margin-top:2px">📅 പരീക്ഷാ വർഷം (Year):</label>
+          <input id="csYear" class="inp" placeholder="2026-27">
+        </div>
+      </div>
+      <label class="lbl">🏫 ക്ലാസ്സുകൾ (കോമ ഇട്ട് നൽകുക — പുതിയ ക്ലാസ്സുകളും ചേർക്കാം):</label>
+      <input id="csClasses" class="inp" placeholder="Class 1, Class 2, Class 3, Class 4, Class 5">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--dark);margin-top:8px;cursor:pointer">
+        <input type="checkbox" id="csLockSubs" style="width:17px;height:17px;accent-color:var(--teal)">
+        <span>🔒 വിഷയങ്ങളുടെ പേരും Max/Pass മാർക്കും ലോക്ക് ചെയ്യുക (ക്ലയന്റിന് കുട്ടികളുടെ മാർക്കും ഹാജറും മാത്രം എഡിറ്റ് ചെയ്യാം)</span>
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" id="csBuildBtn" class="btn btn-sm" onclick="setupClientClassSheets()">🚀 ക്ലാസ്സ് ടാബുകൾ സൃഷ്ടിക്കുക / അപ്‌ഡേറ്റ് ചെയ്യുക</button>
+        <button type="button" id="csSyncBtn" class="btn btn-outline btn-sm" onclick="syncClientClassSheets()">🔄 ഷീറ്റിൽ നിന്ന് സൈറ്റിലേക്ക് ഇപ്പോൾ സിങ്ക്</button>
+      </div>
+      <div id="csTabChips" style="margin-top:10px"></div>
+    </div>
+
+    <!-- Section 2: Super Admin Access & Lock Control -->
+    <div style="background:#f0f7f4;border:1.5px solid #95d5b2;border-radius:13px;padding:12px">
+      <strong style="font-size:13.5px;color:var(--dark)">2️⃣ ക്ലയന്റ് Gmail ആക്സസ് &amp; സൂപ്പർ അഡ്മിൻ ലോക്ക് കൺട്രോൾ</strong>
+      <div style="font-size:11.5px;font-weight:700;color:#3e6d62;margin-top:2px">ക്ലയന്റിന്റെ Gmail നൽകിയാൽ അവർക്ക് ക്ലാസ്സ് ടാബുകളിൽ മാത്രം എഡിറ്റ് അനുമതി ലഭിക്കും. മാർക്ക് എൻട്രി പൂർത്തിയായാൽ ഒറ്റ ക്ലിക്കിൽ ഷീറ്റ് ലോക്ക് (Read-Only) ചെയ്യാം.</div>
+      <label class="lbl">📧 ക്ലയന്റ് Gmail (ഒന്നിലധികം ഉണ്ടെങ്കിൽ കോമ ഇട്ട് നൽകുക):</label>
+      <input id="csEmail" class="inp" placeholder="madrasa@gmail.com">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn btn-sm" onclick="shareClientClassSheet('grant')">🔓 എഡിറ്റ് അനുമതി നൽകുക</button>
+        <button type="button" id="csLockToggleBtn" class="btn btn-red btn-sm" onclick="toggleClientSheetLock()">🔒 എഡിറ്റ് ലോക്ക് (Freeze)</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="shareClientClassSheet('revoke')">🚫 ആക്സസ് നീക്കം ചെയ്യുക</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="sendSheetLinkWa()">📲 ഷീറ്റ് ലിങ്ക് WhatsApp-ൽ</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="saCloseModal('classSheetModal')">✖️ ക്ലോസ്</button>
+    </div>
+  </div>
+</div>
+
 <!-- DELETE PLAN CONFIRM MODAL -->
 <div id="delPlanModal" class="modal-bg hidden">
   <div class="card" style="width:100%;max-width:390px;margin:0;border:2.5px solid var(--danger)">
@@ -345,7 +433,8 @@ let TENANTS = [];
 let LAST_CREATED_MSG = '';
 let PENDING_DEL_PLAN_IDX = -1;
 let PENDING_DEL_TENANT = null;
-const SA_MODAL_IDS = ['planModal', 'editModal', 'delTenantModal', 'delPlanModal'];
+const SA_MODAL_IDS = ['planModal', 'editModal', 'delTenantModal', 'delPlanModal', 'classSheetModal'];
+let CS_CUR_DATA = null;
 let CURRENT_TAB = 1;
 let SA_NAV_SILENT = false;
 let SA_SILENT_POP = false;
@@ -360,6 +449,7 @@ const PLAN_FEATURES_META = [
   { key: 'topperPoster', label: '🖼️ ടോപ്പർ പോസ്റ്റർ സ്റ്റുഡിയോ' },
   { key: 'annPoster', label: '📢 അനൗൺസ്മെന്റ് പോസ്റ്റർ & QR' },
   { key: 'teacherPortal', label: '👳‍♂️ ടീച്ചർ മാർക്ക് എൻട്രി (PIN)' },
+  { key: 'sheetEntry', label: '📊 ക്ലാസ്സ് തിരിച്ചുള്ള Google Sheet എൻട്രി' },
   { key: 'scheduleLock', label: '⏳ പബ്ലിഷിംഗ് ഷെഡ്യൂൾ (Countdown)' },
   { key: 'multiYear', label: '📅 വർഷങ്ങൾ (Multi-Year Archive)' },
   { key: 'promotion', label: '🎓 ക്ലാസ്സ് പ്രമോഷൻ / ബ്രാഞ്ച് മാറ്റം / TC' },
@@ -370,9 +460,9 @@ const PLAN_FEATURES_META = [
 
 function fallbackDefaultPlans() {
   return [
-    { code: 'BASIC', name: '🔹 BASIC', price: '₹999 / വർഷം', maxStudents: 250, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: false, annPoster: false, teacherPortal: false, scheduleLock: false, multiYear: false, promotion: false, classReports: true, customLogo: true, multiBranch: false } },
-    { code: 'PRO', name: '⭐ PRO', price: '₹1,999 / വർഷം', maxStudents: 0, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: false } },
-    { code: 'PREMIUM', name: '👑 PREMIUM', price: '₹2,999 / വർഷം', maxStudents: 0, maxBranches: 0, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: true } }
+    { code: 'BASIC', name: '🔹 BASIC', price: '₹999 / വർഷം', maxStudents: 250, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: false, annPoster: false, teacherPortal: false, sheetEntry: false, scheduleLock: false, multiYear: false, promotion: false, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PRO', name: '⭐ PRO', price: '₹1,999 / വർഷം', maxStudents: 0, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, sheetEntry: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PREMIUM', name: '👑 PREMIUM', price: '₹2,999 / വർഷം', maxStudents: 0, maxBranches: 0, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, sheetEntry: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: true } }
   ];
 }
 
@@ -545,15 +635,23 @@ function renderTenants() {
               <span class="badge" style="background:${stCol}">${stLbl}</span>
               <span class="badge" style="background:#004d40">${esc(t.plan)}</span>
               <span class="badge" style="background:#0f766e">🕌 ${esc(effBr)}</span>
+              ${t.sheetMode === 'CLASS_TABS' ? `<span class="badge" style="background:${t.sheetLocked ? '#b91c1c' : '#15803d'}">📊 Class Tabs${t.sheetLocked ? ' 🔒' : ''}</span>` : ''}
             </div>
             <div style="font-size:12px;font-weight:800;color:#3e6d62;margin-top:3px">
-              🌐 ID: <code>${esc(t.tenantId)}</code> &nbsp;•&nbsp; 📅 കാലാവധി: ${esc(t.expiryDate || 'Unlimited')}${esc(daysTxt)} &nbsp;•&nbsp; 👤 Admin: ${esc(t.adminUser)}
+              🌐 ID: <code>${esc(t.tenantId)}</code> &nbsp;•&nbsp; 📅 കാലാവധി: ${esc(t.expiryDate || 'Unlimited')}${esc(daysTxt)}
+            </div>
+            <div style="font-size:12px;font-weight:800;color:#004d40;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span>👤 User: <code>${esc(t.adminUser)}</code></span>
+              <span>•</span>
+              <span>🔑 Pass: <code id="tpv-${esc(t.tenantId)}" data-shown="0">${t.adminPassView ? '••••••••' : 'സേവ് ചെയ്തിട്ടില്ല'}</code></span>
+              ${t.adminPassView ? `<button type="button" style="border:1px solid #95d5b2;background:#f0f7f4;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;cursor:pointer" onclick="toggleCardPass('${esc(t.tenantId)}')">👁️</button><button type="button" style="border:1px solid #95d5b2;background:#f0f7f4;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;cursor:pointer" onclick="copyCardCreds('${esc(t.tenantId)}')">📋</button>` : ''}
             </div>
             ${t.notes ? `<div style="font-size:11.5px;color:#475569;margin-top:2px">📝 ${esc(t.notes)}</div>` : ''}
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔗 പോർട്ടൽ</a>
             ${t.sheetUrl ? `<a href="${esc(t.sheetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-sm">📊 ഷീറ്റ്</a>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" style="border-color:#0f766e;color:#0f766e" onclick="openClassSheetModal('${esc(t.tenantId)}')">📑 ക്ലാസ്സ് ഷീറ്റ്</button>
             <button type="button" class="btn btn-sm" onclick="quickRenew('${esc(t.tenantId)}')">🔄 +1 വർഷം</button>
             <button type="button" class="btn btn-sm ${t.status === 'ACTIVE' ? 'btn-red' : ''}" onclick="toggleTenantStatus('${esc(t.tenantId)}','${t.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${t.status === 'ACTIVE' ? '⛔ ലോക്ക്' : '✅ തുറക്കുക'}</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal('${esc(t.tenantId)}')">✏️ എഡിറ്റ്</button>
@@ -593,7 +691,10 @@ async function createTenant() {
       maxStudents: Math.max(0, Number(document.getElementById('cMax').value) || 0),
       maxBranches: Math.max(0, Number(document.getElementById('cMaxBr').value) || 0),
       existingSheetId: document.getElementById('cExistSheet').value.trim(),
-      notes: document.getElementById('cNotes').value.trim()
+      notes: document.getElementById('cNotes').value.trim(),
+      enableClassTabs: !!document.getElementById('cClassTabsChk')?.checked,
+      classList: document.getElementById('cClassList')?.value.trim() || '',
+      clientEmail: document.getElementById('cClientEmail')?.value.trim() || ''
     };
     const data = await apiPost(payload);
     if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സൃഷ്ടിക്കാനായില്ല'));
@@ -608,7 +709,8 @@ async function createTenant() {
       `🔒 *അഡ്മിൻ ലോഗിൻ (മുകളിലെ 🔒 ഐക്കൺ):*\n` +
       `• Username: *${adminUser}*\n` +
       `• Password: *${adminPass}*\n` +
-      `📦 *പ്ലാൻ:* ${payload.plan} (കാലാവധി: ${payload.expiryDate || 'Unlimited'})\n\n` +
+      `📦 *പ്ലാൻ:* ${payload.plan} (കാലാവധി: ${payload.expiryDate || 'Unlimited'})\n` +
+      (payload.enableClassTabs && data.sheetUrl ? `📊 *മാർക്ക് എൻട്രി Google Sheet:* ${data.sheetUrl}\n\n` : `\n`) +
       `💡 അഡ്മിൻ പാനലിൽ കയറി പാസ്‌വേഡ് മാറ്റാനും, ക്ലാസ്സുകളും വിഷയങ്ങളും വിദ്യാർത്ഥികളെയും ചേർക്കാനും, ഉസ്താദുമാർക്ക് മാർക്ക് എൻട്രി PIN നൽകാനും സാധിക്കും.`;
 
     document.getElementById('createdMsg').textContent = LAST_CREATED_MSG;
@@ -660,6 +762,12 @@ function openEditModal(tid) {
   document.getElementById('eMax').value = t.maxStudents || 0;
   document.getElementById('eMaxBr').value = t.maxBranches || 0;
   document.getElementById('eUser').value = t.adminUser || 'admin';
+  const curP = document.getElementById('eCurPassView');
+  if (curP) {
+    curP.type = 'password';
+    curP.value = t.adminPassView || '';
+    curP.placeholder = t.adminPassView ? '' : 'പഴയ പാസ്‌വേഡ് (താഴെ പുതിയത് നൽകിയാൽ കാണാം)';
+  }
   document.getElementById('ePass').value = '';
   document.getElementById('ePhone').value = t.contactPhone || '';
   document.getElementById('eNotes').value = t.notes || '';
@@ -857,6 +965,201 @@ async function changeSuperCreds() {
 }
 
 
+
+/* ==================== CLIENT CREDENTIAL VIEW & CLASS-WISE SHEET CONTROLS ==================== */
+function toggleCardPass(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid);
+  const el = document.getElementById('tpv-' + tid);
+  if (!t || !el || !t.adminPassView) return;
+  const shown = el.getAttribute('data-shown') === '1';
+  el.textContent = shown ? '••••••••' : t.adminPassView;
+  el.setAttribute('data-shown', shown ? '0' : '1');
+}
+
+function copyCardCreds(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid);
+  if (!t) return;
+  const txt = `🌐 ${t.clientName} (${tenantUrl(t.tenantId)})\n👤 Username: ${t.adminUser}\n🔑 Password: ${t.adminPassView || '(Reset via Edit)'}`;
+  navigator.clipboard.writeText(txt).then(() => toast('📋 ലോഗിൻ വിവരങ്ങൾ കോപ്പി ചെയ്തു!')).catch(() => toast('⚠️ കോപ്പി ചെയ്യാനായില്ല'));
+}
+
+function toggleEditPassEye() {
+  const el = document.getElementById('eCurPassView');
+  if (!el || !el.value) return toast('ℹ️ ഈ ക്ലയന്റിന്റെ പാസ്‌വേഡ് ഇതുവരെ വോൾട്ടിൽ സേവ് ആയിട്ടില്ല — താഴെ പുതിയത് സെറ്റ് ചെയ്യാം.');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function copyEditPass() {
+  const el = document.getElementById('eCurPassView');
+  if (!el || !el.value) return toast('ℹ️ കോപ്പി ചെയ്യാൻ പാസ്‌വേഡ് ലഭ്യമല്ല');
+  navigator.clipboard.writeText(el.value).then(() => toast('📋 പാസ്‌വേഡ് കോപ്പി ചെയ്തു!')).catch(() => toast('⚠️ കോപ്പി ചെയ്യാനായില്ല'));
+}
+
+function renderCsTabsUI(tabs, sheetMode, sheetLocked, clientEmail) {
+  const bnr = document.getElementById('csStatusBanner');
+  if (bnr) {
+    const modeTxt = sheetMode === 'CLASS_TABS' ? '✅ ക്ലാസ്സ് ടാബുകൾ സജീവം (സൈറ്റുമായി ഓട്ടോ-ലിങ്ക്)' : 'ℹ️ സ്റ്റാൻഡേർഡ് മോഡ് (ക്ലാസ്സ് ടാബുകൾ ഇതുവരെ നിർമ്മിച്ചിട്ടില്ല)';
+    const lockTxt = sheetLocked ? '🔒 എഡിറ്റ് ലോക്ക് ആണ് (Read-Only)' : '🔓 എഡിറ്റ് തുറന്നിരിക്കുന്നു';
+    const mailTxt = clientEmail ? `📧 ആക്സസ്: ${clientEmail}` : '📧 ക്ലയന്റ് Gmail ഇതുവരെ ചേർത്തിട്ടില്ല';
+    bnr.innerHTML = `${modeTxt}<br>${lockTxt} &nbsp;•&nbsp; ${esc(mailTxt)}`;
+  }
+  const ltBtn = document.getElementById('csLockToggleBtn');
+  if (ltBtn) {
+    ltBtn.textContent = sheetLocked ? '🔓 എഡിറ്റ് ലോക്ക് തുറക്കുക' : '🔒 എഡിറ്റ് ലോക്ക് (Freeze)';
+    ltBtn.className = sheetLocked ? 'btn btn-sm' : 'btn btn-red btn-sm';
+  }
+  const chips = document.getElementById('csTabChips');
+  if (chips) {
+    if (tabs && tabs.length) {
+      chips.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:var(--dark);margin-bottom:4px">📑 നിലവിലുള്ള ക്ലാസ്സ് ടാബുകൾ:</div>' +
+        tabs.map(ct => `<span class="feat-chip feat-on">🏫 ${esc(ct.sheetName)} (${ct.studentCount} കുട്ടികൾ • ${ct.subjectCount} വിഷയം)</span>`).join('');
+    } else {
+      chips.innerHTML = '<div style="font-size:11.5px;font-weight:700;color:#64748b">ക്ലാസ്സ് ടാബുകൾ ഇതുവരെ സൃഷ്ടിച്ചിട്ടില്ല. മുകളിലെ ബട്ടൺ അമർത്തി 1 ക്ലിക്കിൽ നിർമ്മിക്കാം.</div>';
+    }
+  }
+}
+
+function onCsMadChange() {
+  if (!CS_CUR_DATA || !Array.isArray(CS_CUR_DATA.madrasas)) return;
+  const code = document.getElementById('csMadSel').value;
+  const m = CS_CUR_DATA.madrasas.find(x => x.code === code) || CS_CUR_DATA.madrasas[0];
+  if (m && Array.isArray(m.classes)) {
+    document.getElementById('csClasses').value = m.classes.join(', ');
+  }
+}
+
+async function openClassSheetModal(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  CS_CUR_DATA = null;
+  document.getElementById('csTid').value = tid;
+  document.getElementById('csTitle').textContent = `📊 ക്ലാസ്സ് ഷീറ്റ് — ${t.clientName}`;
+  document.getElementById('csSub').textContent = `Portal ID: ${t.tenantId} • ഓരോ ക്ലാസ്സിനും വെവ്വേറെ Google Sheet ടാബുകൾ`;
+  document.getElementById('csOpenSheetLink').href = t.sheetUrl || '#';
+  document.getElementById('csStatusBanner').textContent = '⏳ ഗൂഗിൾ ഷീറ്റ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...';
+  document.getElementById('csTabChips').innerHTML = '';
+  document.getElementById('csEmail').value = t.clientEmail || '';
+  saOpenModal('classSheetModal');
+  try {
+    const data = await apiPost({ action: 'superGetClassSheets', token: SA_TOKEN, tenantId: tid });
+    if (!data || !data.ok) {
+      document.getElementById('csStatusBanner').textContent = '❌ ' + ((data && data.error) || 'ലോഡ് ചെയ്യാനായില്ല');
+      return;
+    }
+    CS_CUR_DATA = data;
+    document.getElementById('csOpenSheetLink').href = data.sheetUrl || t.sheetUrl || '#';
+    document.getElementById('csYear').value = data.defaultYear || '2026-27';
+    document.getElementById('csLockSubs').checked = !!data.lockSubjects;
+    document.getElementById('csEmail').value = data.clientEmail || '';
+    const mSel = document.getElementById('csMadSel');
+    mSel.innerHTML = (data.madrasas || []).map(m => `<option value="${esc(m.code)}">${esc(m.name)} (${esc(m.code)})</option>`).join('');
+    onCsMadChange();
+    renderCsTabsUI(data.classTabs, data.sheetMode, data.sheetLocked, data.clientEmail);
+  } catch (e) {
+    document.getElementById('csStatusBanner').textContent = '⚠️ പിശക്: ' + e.message;
+  }
+}
+
+async function setupClientClassSheets() {
+  const tid = document.getElementById('csTid').value;
+  const btn = document.getElementById('csBuildBtn');
+  btn.disabled = true; btn.textContent = '⏳ ക്ലാസ്സ് ടാബുകൾ തയ്യാറാക്കുന്നു...';
+  try {
+    const data = await apiPost({
+      action: 'superSetupClassSheets',
+      token: SA_TOKEN,
+      tenantId: tid,
+      madrasaCode: document.getElementById('csMadSel').value,
+      year: document.getElementById('csYear').value.trim(),
+      classList: document.getElementById('csClasses').value.trim(),
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'തയ്യാറാക്കാനായില്ല'));
+    TENANTS = data.tenants || TENANTS;
+    if (CS_CUR_DATA) {
+      CS_CUR_DATA.sheetMode = 'CLASS_TABS';
+      CS_CUR_DATA.classTabs = data.classTabs || [];
+    }
+    renderTenants();
+    renderCsTabsUI(data.classTabs, 'CLASS_TABS', CS_CUR_DATA ? CS_CUR_DATA.sheetLocked : false, document.getElementById('csEmail').value.trim());
+    toast(`✅ ${(data.createdTabs || []).length} ക്ലാസ്സ് ടാബുകൾ സൃഷ്ടിച്ച് സൈറ്റുമായി ലിങ്ക് ചെയ്തു!`);
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 ക്ലാസ്സ് ടാബുകൾ സൃഷ്ടിക്കുക / അപ്‌ഡേറ്റ് ചെയ്യുക';
+  }
+}
+
+async function syncClientClassSheets() {
+  const tid = document.getElementById('csTid').value;
+  const btn = document.getElementById('csSyncBtn');
+  btn.disabled = true; btn.textContent = '⏳ സിങ്ക് ചെയ്യുന്നു...';
+  try {
+    const data = await apiPost({ action: 'superSyncClassSheets', token: SA_TOKEN, tenantId: tid });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സിങ്ക് ചെയ്യാനായില്ല'));
+    renderCsTabsUI(data.classTabs, 'CLASS_TABS', CS_CUR_DATA ? CS_CUR_DATA.sheetLocked : false, document.getElementById('csEmail').value.trim());
+    toast(`✅ സിങ്ക് വിജയം! (${data.totalStudents} കുട്ടികൾ • ${data.tabCount} ക്ലാസ്സ് ടാബുകൾ സൈറ്റിൽ അപ്‌ഡേറ്റ് ആയി)`);
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔄 ഷീറ്റിൽ നിന്ന് സൈറ്റിലേക്ക് ഇപ്പോൾ സിങ്ക്';
+  }
+}
+
+async function shareClientClassSheet(mode) {
+  const tid = document.getElementById('csTid').value;
+  const email = document.getElementById('csEmail').value.trim();
+  if (mode === 'grant' && !email) return toast('⚠️ ദയവായി ക്ലയന്റിന്റെ Gmail വിലാസം നൽകുക!');
+  try {
+    const data = await apiPost({
+      action: 'superShareClassSheet',
+      token: SA_TOKEN,
+      tenantId: tid,
+      mode: mode,
+      clientEmail: email,
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'മാറ്റാനായില്ല'));
+    TENANTS = data.tenants || TENANTS;
+    if (CS_CUR_DATA) {
+      CS_CUR_DATA.clientEmail = data.clientEmail;
+      CS_CUR_DATA.sheetLocked = data.sheetLocked;
+    }
+    document.getElementById('csEmail').value = data.clientEmail || '';
+    renderTenants();
+    renderCsTabsUI(CS_CUR_DATA ? CS_CUR_DATA.classTabs : [], CS_CUR_DATA ? CS_CUR_DATA.sheetMode : 'CLASS_TABS', data.sheetLocked, data.clientEmail);
+    const msgs = {
+      grant: '🔓 ക്ലയന്റ് Gmail-ന് ക്ലാസ്സ് ടാബുകളിൽ എഡിറ്റ് അനുമതി നൽകി! (Config/Formulas ലോക്കിലാണ്)',
+      lock: '🔒 ഷീറ്റ് എഡിറ്റ് ലോക്ക് (Freeze) ചെയ്തു — ക്ലയന്റിന് ഇനി മാറ്റം വരുത്താനാകില്ല!',
+      unlock: '🔓 ഷീറ്റ് എഡിറ്റ് ലോക്ക് തുറന്നു!',
+      revoke: '🚫 ക്ലയന്റിന്റെ Google Sheet ആക്സസ് നീക്കം ചെയ്തു!'
+    };
+    toast(msgs[mode] || '✅ അപ്‌ഡേറ്റ് ചെയ്തു!');
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  }
+}
+
+function toggleClientSheetLock() {
+  const isLocked = !!(CS_CUR_DATA && CS_CUR_DATA.sheetLocked);
+  shareClientClassSheet(isLocked ? 'unlock' : 'lock');
+}
+
+function sendSheetLinkWa() {
+  const tid = document.getElementById('csTid').value;
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  const phone = String(t.contactPhone || '').replace(/[^0-9]/g, '');
+  const sUrl = (CS_CUR_DATA && CS_CUR_DATA.sheetUrl) || t.sheetUrl || '';
+  const msg =
+    `📊 *${t.clientName} — ക്ലാസ്സ് തിരിച്ചുള്ള മാർക്ക് എൻട്രി Google Sheet*\n\n` +
+    `🔗 *Google Sheet ലിങ്ക്:* ${sUrl}\n` +
+    `🌐 *റിസൾട്ട് പോർട്ടൽ:* ${tenantUrl(t.tenantId)}\n\n` +
+    `💡 *ഉപയോഗിക്കേണ്ട വിധം:*\n` +
+    `1. താഴെയുള്ള ഓരോ ക്ലാസ്സ് ടാബിലും കയറി മഞ്ഞ കളങ്ങളിൽ വിഷയങ്ങളുടെ പേരും Max/Pass മാർക്കും നൽകുക.\n` +
+    `2. 6-ാം വരി മുതൽ കുട്ടികളുടെ RollNo, Gender (B/G), RegNo, പേര്, രക്ഷിതാവ്, ഹാജർ, മാർക്കുകൾ എന്നിവ നൽകുക (ആബ്സെന്റിന് A).\n` +
+    `3. നൽകുന്ന വിവരങ്ങൾ തനിയെ വെബ്സൈറ്റിൽ അപ്‌ഡേറ്റ് ആകും!`;
+  window.open((phone ? `https://wa.me/${phone}?text=` : 'https://wa.me/?text=') + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+}
+
 /* ==================== DYNAMIC PLAN BUILDER FUNCTIONS ==================== */
 function getPlanByCode(code) {
   const c = String(code || '').trim().toUpperCase();
@@ -1026,7 +1329,7 @@ function openPlanModal(idx, presetObj) {
   const isEdit = idx >= 0 && PLANS[idx];
   const src = presetObj || (isEdit ? PLANS[idx] : {
     code: '', name: '', price: '', maxStudents: 0, maxBranches: 0,
-    features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: false, teacherPortal: false, scheduleLock: true, multiYear: false, promotion: true, classReports: true, customLogo: true, multiBranch: false }
+    features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: false, teacherPortal: false, sheetEntry: true, scheduleLock: true, multiYear: false, promotion: true, classReports: true, customLogo: true, multiBranch: false }
   });
   document.getElementById('pmIdx').value = String(isEdit ? idx : -1);
   document.getElementById('pmTitle').textContent = isEdit ? `✏️ പ്ലാൻ എഡിറ്റ് — ${src.name} (${src.code})` : '📦 പുതിയ പ്ലാൻ നിർമ്മിക്കുക';
