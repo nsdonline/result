@@ -1078,12 +1078,18 @@ const STORE_KEY = 'nsd_saas_pub_' + (TENANT_ID || 'root');
 const ADMIN_SESS_KEY = 'nsd_saas_adm_' + (TENANT_ID || 'root');
 const TEACHER_SESS_KEY = 'nsd_saas_tch_' + (TENANT_ID || 'root');
 let TENANT_META = null;
+const PROV_CACHE_KEY = 'nsd_saas_prov_info_v1';
 let PROVIDER_INFO = {
   brandName: 'NSD Online SaaS',
   tagline: 'മദ്റസ പരീക്ഷാ ഫലപ്രഖ്യാപന പോർട്ടൽ സേവനം',
   supportWhatsApp: '',
-  supportText: 'നിങ്ങളുടെ മദ്റസയ്ക്കും സ്വന്തമായി ഓൺലൈൻ റിസൾട്ട് & ടോപ്പർ പോസ്റ്റർ പോർട്ടൽ വേണോ?'
+  supportText: 'നിങ്ങളുടെ മദ്റസയ്ക്കും സ്വന്തമായി ഓൺലൈൻ റിസൾട്ട് & ടോപ്പർ പോസ്റ്റർ പോർട്ടൽ വേണോ?',
+  logo: ''
 };
+try {
+  const _cp = JSON.parse(localStorage.getItem(PROV_CACHE_KEY) || 'null');
+  if (_cp && typeof _cp === 'object') PROVIDER_INFO = Object.assign({}, PROVIDER_INFO, _cp);
+} catch (e) {}
 const TAB_TITLES = {
   result: '🔍 റിസൾട്ട് പരിശോധിക്കാം',
   toppers: '🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്',
@@ -1613,14 +1619,22 @@ function buildTenantQueryUrl(extraParams = '') {
 }
 
 function updateProviderLinks(prov) {
-  if (prov && typeof prov === 'object') PROVIDER_INFO = Object.assign({}, PROVIDER_INFO, prov);
+  if (prov && typeof prov === 'object') {
+    PROVIDER_INFO = Object.assign({}, PROVIDER_INFO, prov);
+    try { localStorage.setItem(PROV_CACHE_KEY, JSON.stringify(PROVIDER_INFO)); } catch (e) {}
+  }
   const wa = String(PROVIDER_INFO.supportWhatsApp || '').replace(/[^0-9]/g, '');
   const waBase = wa ? `https://wa.me/${wa}?text=` : '';
+  const provLogo = safeImgSrc(PROVIDER_INFO.logo, '') || DEFAULT_LOGO_URI;
 
   const lLogo = document.getElementById('saasLandLogo');
-  if (lLogo) lLogo.innerHTML = `<img src="${esc(DEFAULT_LOGO_URI)}" alt="NSD">`;
+  if (lLogo) lLogo.innerHTML = `<img src="${esc(provLogo)}" alt="${esc(PROVIDER_INFO.brandName || 'NSD')}">`;
   const bn = document.getElementById('saasBrandName');
   if (bn) bn.textContent = PROVIDER_INFO.brandName || 'NSD Online SaaS';
+  if (!TENANT_ID) {
+    if (PROVIDER_INFO.brandName) document.title = `${PROVIDER_INFO.brandName} — മദ്റസ പരീക്ഷാ ഫലപ്രഖ്യാപന പോർട്ടൽ`;
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(lk => { lk.href = provLogo; });
+  }
   const bt = document.getElementById('saasBrandTag');
   if (bt) bt.textContent = PROVIDER_INFO.tagline || '';
   const st = document.getElementById('saasSupportTxt');
