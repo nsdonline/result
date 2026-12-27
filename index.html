@@ -468,47 +468,50 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
       </div>
     </div>
 
-    <!-- 9. ACADEMIC YEARS MANAGEMENT (ACTIVE / INACTIVE ARCHIVE & NEW YEAR) -->
+    <!-- 9. ACADEMIC YEARS MANAGEMENT & STUDENT PROMOTION / TC -->
     <div class="card a-pane hidden" id="aPane-9">
-      <div class="sec-h">
-        <span>📅 പരീക്ഷാ വർഷങ്ങൾ — Active / Inactive (Archive) &amp; പുതിയ വർഷം</span>
-      </div>
-      <div style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:700;color:#06362d;margin-bottom:14px">
-        💡 പഴയ വർഷത്തെ ഡാറ്റ ഡിലീറ്റ് ചെയ്യാതെ തന്നെ <strong>Inactive (Archive)</strong> ആക്കി സൂക്ഷിക്കാം; ആവശ്യമുള്ളപ്പോൾ എപ്പോൾ വേണമെങ്കിലും തിരിച്ച് <strong>Active</strong> ആക്കാം.
-        <br>• <strong>ഒരു വർഷം മാത്രം Active</strong> ആണെങ്കിൽ സൈറ്റിൽ വർഷം തിരഞ്ഞെടുക്കാനുള്ള ബോക്സ് കാണിക്കാതെ ആ വർഷം തനിയെ ലോഡ് ആകും.
-        <br>• <strong>ഒന്നിലധികം വർഷങ്ങൾ Active</strong> ആക്കിയാൽ സൈറ്റിന്റെ മുകളിൽ ഒറ്റ സ്ഥലത്ത് വർഷം തിരഞ്ഞെടുക്കാനുള്ള സൗകര്യം തനിയെ വരികയും, അവിടെ മാറ്റുമ്പോൾ റിസൾട്ട്, ടോപ്പേഴ്‌സ്, പോസ്റ്റർ, ഹാജർ എന്നിവ നാലിലും തനിയെ മാറുകയും ചെയ്യും.
-      </div>
+      <div id="aYearArchiveSec">
+        <div class="sec-h">
+          <span>📅 പരീക്ഷാ വർഷങ്ങൾ — Active / Inactive (Archive) &amp; പുതിയ വർഷം</span>
+        </div>
+        <div style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:700;color:#06362d;margin-bottom:14px">
+          💡 പഴയ വർഷത്തെ ഡാറ്റ ഡിലീറ്റ് ചെയ്യാതെ തന്നെ <strong>Inactive (Archive)</strong> ആക്കി സൂക്ഷിക്കാം; ആവശ്യമുള്ളപ്പോൾ എപ്പോൾ വേണമെങ്കിലും തിരിച്ച് <strong>Active</strong> ആക്കാം.
+          <br>• <strong>ഒരു വർഷം മാത്രം Active</strong> ആണെങ്കിൽ സൈറ്റിൽ വർഷം തിരഞ്ഞെടുക്കാനുള്ള ബോക്സ് കാണിക്കാതെ ആ വർഷം തനിയെ ലോഡ് ആകും.
+          <br>• <strong>ഒന്നിലധികം വർഷങ്ങൾ Active</strong> ആക്കിയാൽ സൈറ്റിന്റെ മുകളിൽ ഒറ്റ സ്ഥലത്ത് വർഷം തിരഞ്ഞെടുക്കാനുള്ള സൗകര്യം തനിയെ വരികയും, അവിടെ മാറ്റുമ്പോൾ റിസൾട്ട്, ടോപ്പേഴ്‌സ്, പോസ്റ്റർ, ഹാജർ എന്നിവ നാലിലും തനിയെ മാറുകയും ചെയ്യും.
+        </div>
 
-      <!-- Add New Year Box -->
-      <div style="background:#f0f7f4;border:2px solid #72b863;border-radius:14px;padding:14px;margin-bottom:14px">
-        <strong style="color:#004d40;font-size:14px">➕ പുതിയ പരീക്ഷാ വർഷം ചേർക്കുക</strong>
-        <div class="grid2" style="margin-top:6px">
-          <div>
-            <label class="lbl">പുതിയ വർഷം (ഉദാ: 2028 അല്ലെങ്കിൽ 2027-28):</label>
-            <input id="newYearInp" class="inp" placeholder="2028">
+        <!-- Add New Year Box -->
+        <div style="background:#f0f7f4;border:2px solid #72b863;border-radius:14px;padding:14px;margin-bottom:14px">
+          <strong style="color:#004d40;font-size:14px">➕ പുതിയ പരീക്ഷാ വർഷം ചേർക്കുക</strong>
+          <div class="grid2" style="margin-top:6px">
+            <div>
+              <label class="lbl">പുതിയ വർഷം (ഉദാ: 2028 അല്ലെങ്കിൽ 2027-28):</label>
+              <input id="newYearInp" class="inp" placeholder="2028">
+            </div>
+            <div>
+              <label class="lbl">ഈ വർഷത്തെ പരീക്ഷാ തലക്കെട്ട് (Exam Title):</label>
+              <input id="newYearTitle" class="inp" placeholder="വാർഷിക പരീക്ഷാ ഫലം 2028">
+            </div>
           </div>
-          <div>
-            <label class="lbl">ഈ വർഷത്തെ പരീക്ഷാ തലക്കെട്ട് (Exam Title):</label>
-            <input id="newYearTitle" class="inp" placeholder="വാർഷിക പരീക്ഷാ ഫലം 2028">
+          <div class="row-sb" style="margin-top:10px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:#004d40">
+              <input type="checkbox" id="archiveOldYearsChk"> പഴയ വർഷങ്ങൾ തനിയെ Inactive (Archive) ആക്കുക
+            </label>
+            <button type="button" class="btn" onclick="addAcademicYear()">➕ പുതിയ വർഷം ചേർക്കുക</button>
           </div>
         </div>
-        <div class="row-sb" style="margin-top:10px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:#004d40">
-            <input type="checkbox" id="archiveOldYearsChk"> പഴയ വർഷങ്ങൾ തനിയെ Inactive (Archive) ആക്കുക
-          </label>
-          <button type="button" class="btn" onclick="addAcademicYear()">➕ പുതിയ വർഷം ചേർക്കുക</button>
-        </div>
-      </div>
 
-      <!-- Existing Years List -->
-      <div id="aYearList"></div>
+        <!-- Existing Years List -->
+        <div id="aYearList"></div>
+      </div>
 
       <!-- Year-End Student Promotion / Branch Transfer / TC Tool -->
-      <div style="background:#ffffff;border:2px solid #007965;border-radius:16px;padding:14px;margin-top:16px">
+      <div id="aPromoCard" style="background:#ffffff;border:2px solid #007965;border-radius:16px;padding:14px;margin-top:16px">
         <div class="sec-h" style="margin-bottom:8px">
-          <span>🎓 അടുത്ത വർഷത്തേക്ക് ക്ലാസ്സ് പ്രമോഷൻ / ബ്രാഞ്ച് മാറ്റം / TC</span>
+          <span id="aPromoHeading">🎓 അടുത്ത വർഷത്തേക്ക് ക്ലാസ്സ് പ്രമോഷൻ / ബ്രാഞ്ച് മാറ്റം / TC</span>
+          <button type="button" id="aPromoQuickYearBtn" class="btn btn-outline hidden" style="padding:6px 10px;font-size:12px" onclick="quickCreateNextYearForPromo()">➕ അടുത്ത വർഷം ചേർക്കുക</button>
         </div>
-        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-bottom:10px">
+        <div id="aPromoDesc" style="font-size:12px;font-weight:700;color:#3e6d62;margin-bottom:10px">
           പഴയ വർഷത്തെ ഡാറ്റ ഒട്ടും നഷ്ടപ്പെടുത്താതെ തന്നെ, ഓരോ കുട്ടിക്കും വെവ്വേറെ <strong>പ്രമോഷൻ / അതേ ക്ലാസ്സ് / TC</strong> എന്നിവയും <strong>പുതിയ ബ്രാഞ്ചും ക്ലാസ്സും</strong> തിരഞ്ഞെടുത്ത് മാർക്കുകൾ ശൂന്യമാക്കി പുതിയ വർഷത്തേക്ക് ചേർക്കാം.
         </div>
         <div class="grid3">
@@ -516,7 +519,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
             <label class="lbl">പഴയ വർഷം (From Year):</label>
             <select id="prFromYear" class="inp" onchange="clearPromoPreview()"></select>
           </div>
-          <div>
+          <div id="prFromMadWrap">
             <label class="lbl">പഴയ മദ്റസ (From Madrasa):</label>
             <select id="prFromMad" class="inp" onchange="fillPromoClasses('from');clearPromoPreview()"></select>
           </div>
@@ -528,7 +531,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
             <label class="lbl" style="color:#007965">പുതിയ വർഷം (To Year):</label>
             <select id="prToYear" class="inp" onchange="clearPromoPreview()"></select>
           </div>
-          <div>
+          <div id="prToMadWrap">
             <label class="lbl" style="color:#007965">പുതിയ മദ്റസ (To Madrasa / Branch):</label>
             <select id="prToMad" class="inp" onchange="fillPromoClasses('to');clearPromoPreview()"></select>
           </div>
@@ -848,7 +851,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
         <a id="openSheetBtn" class="btn btn-dark" style="text-decoration:none" href="#" target="_blank" rel="noopener noreferrer" onclick="return openGoogleSheet(event)">📊 ഷീറ്റ് തുറക്കുക</a>
         <button type="button" class="btn" onclick="adminPullFromSheet(false)">⬇️ Pull from Sheet</button>
         <button type="button" class="btn btn-leaf" onclick="pushToSheet(false)">⬆️ Push to Sheet</button>
-        <button type="button" class="btn btn-red" onclick="document.getElementById('resetModal').classList.remove('hidden')">🔄 Reset Local Cache</button>
+        <button type="button" class="btn btn-red" onclick="openIdxModal('resetModal')">🔄 Reset Local Cache</button>
       </div>
       <div class="sync-log" id="syncLog">ℹ️ സിങ്ക് ലോഗ്: ക്ലൗഡ് സെർവറുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്.</div>
     </div>
@@ -942,7 +945,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
     <input id="lPass" type="password" class="inp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
     <div id="lErr" class="hidden" style="color:#dc2626;font-size:12px;font-weight:800;margin-top:8px">❌ തെറ്റായ യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ്!</div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark" onclick="document.getElementById('loginModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark" onclick="closeIdxModal('loginModal')">റദ്ദാക്കുക</button>
       <button type="button" id="loginSubmitBtn" class="btn" onclick="doLogin()">ലോഗിൻ</button>
     </div>
   </div>
@@ -954,7 +957,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
     <h3 style="font-size:17px;font-weight:900;color:#991b1b;margin-bottom:8px">⚠️ Reset to Default?</h3>
     <p style="font-size:13px;font-weight:700;color:#334155">ലോക്കൽ മാറ്റങ്ങളെല്ലാം നീക്കം ചെയ്ത് ഡിഫോൾട്ട് ഡാറ്റയിലേക്ക് തിരികെ പോകണോ?</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark" onclick="document.getElementById('resetModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark" onclick="closeIdxModal('resetModal')">റദ്ദാക്കുക</button>
       <button type="button" class="btn btn-red" onclick="confirmReset()">🔄 Reset ചെയ്യുക</button>
     </div>
   </div>
@@ -965,7 +968,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
     <h3 style="font-size:17px;font-weight:900;color:#991b1b;margin-bottom:8px">⚠️ വർഷം ഡിലീറ്റ് ചെയ്യണോ?</h3>
     <p id="delYearModalTxt" style="font-size:13px;font-weight:700;color:#334155"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark" onclick="document.getElementById('delYearModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark" onclick="closeIdxModal('delYearModal')">റദ്ദാക്കുക</button>
       <button type="button" class="btn btn-red" onclick="confirmDeleteYear()">🗑️ ഡിലീറ്റ് ചെയ്യുക</button>
     </div>
   </div>
@@ -1102,6 +1105,13 @@ let isTeacherOpen = false;
 let currentAdmTab = 1;
 let admBackToReport = false;
 let navSilenced = false;
+let idxSilentPop = false;
+let idxSilentPopTmr = null;
+let idxGuardArmed = false;
+let idxNavEpoch = 1;
+let idxExitUntil = 0;
+let teacherExitUntil = 0;
+const IDX_MODAL_IDS = ['loginModal', 'resetModal', 'delYearModal', 'teacherLoginModal'];
 let teacherSession = null;
 let teacherDirty = false;
 let teacherDeepLinkHandled = false;
@@ -1682,11 +1692,12 @@ function goToSaasLanding() {
 
 function hasFeat(key) {
   if (!TENANT_META) return true;
-  if (TENANT_META.features && typeof TENANT_META.features === 'object' && key in TENANT_META.features) {
-    return TENANT_META.features[key] !== false;
+  if (TENANT_META.features && typeof TENANT_META.features === 'object') {
+    if (key in TENANT_META.features) return TENANT_META.features[key] !== false;
+    if (key === 'promotion' && 'multiYear' in TENANT_META.features) return TENANT_META.features.multiYear !== false;
   }
   const plan = String(TENANT_META.plan || 'PRO').toUpperCase();
-  if (plan === 'BASIC' && ['topperPoster', 'annPoster', 'teacherPortal', 'scheduleLock', 'multiYear', 'multiBranch'].includes(key)) return false;
+  if (plan === 'BASIC' && ['topperPoster', 'annPoster', 'teacherPortal', 'scheduleLock', 'multiYear', 'promotion', 'multiBranch'].includes(key)) return false;
   if (plan === 'PRO' && key === 'multiBranch') return false;
   return true;
 }
@@ -1729,7 +1740,7 @@ function applyTenantMeta(meta) {
     const labels = [
       ['toppers', 'ടോപ്പേഴ്‌സ്'], ['attendance', 'ഹാജർ'], ['resultDownload', 'റിസൾട്ട് PDF/PNG'],
       ['topperPoster', 'ടോപ്പർ പോസ്റ്റർ'], ['annPoster', 'അനൗൺസ്മെന്റ്'], ['teacherPortal', 'ടീച്ചർ എൻട്രി'],
-      ['scheduleLock', 'ഷെഡ്യൂൾ'], ['multiYear', 'ആർക്കൈവ്'], ['classReports', 'ക്ലാസ്സ് റിപ്പോർട്ട്'],
+      ['scheduleLock', 'ഷെഡ്യൂൾ'], ['multiYear', 'ആർക്കൈവ്'], ['promotion', 'പ്രമോഷൻ / TC'], ['classReports', 'ക്ലാസ്സ് റിപ്പോർട്ട്'],
       ['customLogo', 'ലോഗോ'], ['multiBranch', 'മൾട്ടി-ബ്രാഞ്ച്']
     ];
     const activeLbls = labels.filter(([k]) => hasFeat(k)).map(([, l]) => '✅ ' + l);
@@ -1752,9 +1763,11 @@ function applyTenantMeta(meta) {
   if (!allowMultiBr && CFG.madrasas.length > 0) {
     activeMadrasa = CFG.madrasas[0].code;
   }
+  const allowMultiYr = hasFeat('multiYear');
+  const allowPromo = hasFeat('promotion');
   const admTabGates = {
     5: allowMultiBr,
-    9: hasFeat('multiYear'),
+    9: allowMultiYr || allowPromo,
     12: hasFeat('topperPoster'),
     3: hasFeat('annPoster'),
     10: hasFeat('classReports'),
@@ -1763,6 +1776,12 @@ function applyTenantMeta(meta) {
   Object.entries(admTabGates).forEach(([tabId, allowed]) => {
     document.getElementById('aTab-' + tabId)?.classList.toggle('hidden', !allowed);
   });
+  const aTab9 = document.getElementById('aTab-9');
+  if (aTab9) {
+    if (allowMultiYr && allowPromo) aTab9.textContent = '📅 വർഷങ്ങൾ & 🎓 പ്രമോഷൻ';
+    else if (allowPromo) aTab9.textContent = '🎓 ക്ലാസ്സ് പ്രമോഷൻ / TC';
+    else aTab9.textContent = '📅 വർഷങ്ങൾ (Archive)';
+  }
   if (isAdminOpen && admTabGates[currentAdmTab] === false) {
     showAdmTab(1, true);
   }
@@ -1774,6 +1793,28 @@ function applyTenantMeta(meta) {
   document.getElementById('aSchedBox')?.classList.toggle('hidden', !hasFeat('scheduleLock'));
   document.getElementById('aLogoCard')?.classList.toggle('hidden', !hasFeat('customLogo'));
   document.getElementById('aSingleMadCard')?.classList.toggle('hidden', allowMultiBr);
+  document.getElementById('aYearArchiveSec')?.classList.toggle('hidden', !allowMultiYr);
+  const pCard = document.getElementById('aPromoCard');
+  if (pCard) {
+    pCard.classList.toggle('hidden', !allowPromo);
+    pCard.style.marginTop = allowMultiYr ? '16px' : '0';
+  }
+  document.getElementById('aPromoQuickYearBtn')?.classList.toggle('hidden', allowMultiYr || !allowPromo);
+  const pHead = document.getElementById('aPromoHeading');
+  const pDesc = document.getElementById('aPromoDesc');
+  if (pHead) {
+    pHead.textContent = allowMultiBr
+      ? '🎓 അടുത്ത വർഷത്തേക്ക് ക്ലാസ്സ് പ്രമോഷൻ / ബ്രാഞ്ച് മാറ്റം / TC'
+      : '🎓 അടുത്ത വർഷത്തേക്ക് ക്ലാസ്സ് പ്രമോഷൻ / TC';
+  }
+  if (pDesc) {
+    pDesc.innerHTML = allowMultiBr
+      ? 'പഴയ വർഷത്തെ ഡാറ്റ ഒട്ടും നഷ്ടപ്പെടുത്താതെ തന്നെ, ഓരോ കുട്ടിക്കും വെവ്വേറെ <strong>പ്രമോഷൻ / അതേ ക്ലാസ്സ് / TC</strong> എന്നിവയും <strong>പുതിയ ബ്രാഞ്ചും ക്ലാസ്സും</strong> തിരഞ്ഞെടുത്ത് മാർക്കുകൾ ശൂന്യമാക്കി പുതിയ വർഷത്തേക്ക് ചേർക്കാം.'
+      : 'പഴയ വർഷത്തെ ഡാറ്റ ഒട്ടും നഷ്ടപ്പെടുത്താതെ തന്നെ, ഓരോ കുട്ടിക്കും വെവ്വേറെ <strong>പ്രമോഷൻ / അതേ ക്ലാസ്സ് / TC</strong> എന്നിവയും <strong>പുതിയ ക്ലാസ്സും</strong> തിരഞ്ഞെടുത്ത് മാർക്കുകൾ ശൂന്യമാക്കി പുതിയ വർഷത്തേക്ക് ചേർക്കാം.';
+  }
+  const hidePromoMad = !allowMultiBr && CFG.madrasas.length <= 1;
+  document.getElementById('prFromMadWrap')?.classList.toggle('hidden', hidePromoMad);
+  document.getElementById('prToMadWrap')?.classList.toggle('hidden', hidePromoMad);
   const hideSingleSel = !allowMultiBr && CFG.madrasas.length <= 1;
   ['aClsMad', 'aStuMad', 'aRepMad', 'aTpMad'].forEach(id => {
     document.getElementById(id)?.classList.toggle('hidden', hideSingleSel);
@@ -2138,21 +2179,120 @@ function selectMadrasa(code) {
   refreshUI();
 }
 
+function idxAnyOpenModal() {
+  for (let i = 0; i < IDX_MODAL_IDS.length; i++) {
+    const el = document.getElementById(IDX_MODAL_IDS[i]);
+    if (el && !el.classList.contains('hidden')) return IDX_MODAL_IDS[i];
+  }
+  return null;
+}
+
+function idxCurrentStateObj() {
+  if (isAdminOpen) return { view: 'admin', admTab: currentAdmTab, fromReport: currentAdmTab === 7 && admBackToReport };
+  if (isTeacherOpen) return { view: 'teacher' };
+  return { view: 'public', tab: activeTab, hasResult: !!(activeTab === 'result' && currentResult) };
+}
+
 function pushNavState(st) {
   if (navSilenced) return;
-  try { history.pushState({ nsdNav: true, ...st }, ''); } catch (e) {}
+  try {
+    history.pushState({ nsdNav: true, gestureBacked: idxGuardArmed, epoch: idxNavEpoch, ...st }, '');
+  } catch (e) {}
+}
+
+function replaceNavState(st, url) {
+  try {
+    const obj = { nsdNav: true, gestureBacked: idxGuardArmed, epoch: idxNavEpoch, ...st };
+    if (url !== undefined) history.replaceState(obj, '', url);
+    else history.replaceState(obj, '');
+  } catch (e) {}
+}
+
+function idxArmGuardOnGesture() {
+  if (idxGuardArmed) return;
+  idxGuardArmed = true;
+  const st = history.state;
+  if (!st || !st.nsdNav || st.root || !st.gestureBacked) {
+    try {
+      history.replaceState({ nsdNav: true, root: true, epoch: idxNavEpoch, view: 'public', tab: 'result' }, '');
+      history.pushState({ nsdNav: true, gestureBacked: true, epoch: idxNavEpoch, ...idxCurrentStateObj(), modal: idxAnyOpenModal() }, '');
+    } catch (e) {}
+  }
+}
+
+document.addEventListener('pointerdown', idxArmGuardOnGesture, { passive: true });
+document.addEventListener('keydown', e => {
+  idxArmGuardOnGesture();
+  if (e.key === 'Escape') {
+    const m = idxAnyOpenModal();
+    if (m) {
+      if (m === 'teacherLoginModal') closeTeacherLogin();
+      else closeIdxModal(m);
+    }
+  }
+});
+
+function openIdxModal(id) {
+  idxSilentPop = false;
+  clearTimeout(idxSilentPopTmr);
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('hidden');
+  if (!(history.state && history.state.nsdNav && history.state.modal === id)) {
+    pushNavState({ ...idxCurrentStateObj(), modal: id });
+  }
+}
+
+function closeIdxModal(id, fromPop = false) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
+  if (!fromPop && history.state && history.state.nsdNav && history.state.modal === id) {
+    idxSilentPop = true;
+    clearTimeout(idxSilentPopTmr);
+    idxSilentPopTmr = setTimeout(() => { idxSilentPop = false; }, 350);
+    try { history.back(); } catch (e) { idxSilentPop = false; }
+  }
 }
 
 function handlePopState(ev) {
+  if (idxSilentPop) {
+    idxSilentPop = false;
+    clearTimeout(idxSilentPopTmr);
+    return;
+  }
   navSilenced = true;
   try {
-    const st = ev && ev.state && ev.state.nsdNav ? ev.state : { view: 'public', tab: 'result' };
-    ['loginModal', 'resetModal', 'delYearModal', 'teacherLoginModal'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    });
+    const st = ev && ev.state && ev.state.nsdNav ? ev.state : null;
 
-    if (st.view === 'admin' && isAdminAuth) {
+    // 1. If any modal (login / reset / delete year / teacher login) is open, close ONLY that modal & stay put!
+    const openMid = idxAnyOpenModal();
+    if (openMid) {
+      IDX_MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      if (openMid === 'teacherLoginModal' && /^#teacher/i.test(window.location.hash)) {
+        replaceNavState(idxCurrentStateObj(), window.location.pathname + window.location.search);
+      }
+      if (!st || st.root) {
+        navSilenced = false;
+        pushNavState(idxCurrentStateObj());
+      }
+      return;
+    }
+
+    // 2. If Teacher Workspace has unsaved marks, guard against accidental Back exit
+    if (isTeacherOpen && teacherDirty && (!st || st.view !== 'teacher')) {
+      const now = Date.now();
+      if (now >= teacherExitUntil) {
+        teacherExitUntil = now + 2800;
+        navSilenced = false;
+        pushNavState({ view: 'teacher' });
+        toast('⚠️ സേവ് ചെയ്യാത്ത മാർക്കുകളുണ്ട്! പുറത്തുപോകാൻ വീണ്ടും Back അമർത്തുക അല്ലെങ്കിൽ സേവ് ചെയ്യുക');
+        return;
+      }
+      teacherExitUntil = 0;
+    }
+
+    // 3. Valid Admin navigation state (only if same epoch & authenticated)
+    if (st && !st.root && st.view === 'admin' && isAdminAuth && (!st.epoch || st.epoch === idxNavEpoch)) {
       isTeacherOpen = false;
       document.getElementById('teacherOverlay').classList.add('hidden');
       if (!isAdminOpen) {
@@ -2168,7 +2308,8 @@ function handlePopState(ev) {
       return;
     }
 
-    if (st.view === 'teacher' && teacherSession) {
+    // 4. Valid Teacher workspace navigation state
+    if (st && !st.root && st.view === 'teacher' && teacherSession && (!st.epoch || st.epoch === idxNavEpoch)) {
       if (isAdminOpen) {
         isAdminOpen = false;
         document.getElementById('adminOverlay').classList.add('hidden');
@@ -2177,17 +2318,63 @@ function handlePopState(ev) {
       return;
     }
 
-    // Default: Return to public portal view (never exit the website unexpectedly!)
-    if (isAdminOpen) {
+    // 5. If Admin or Teacher overlay is currently open, Back returns cleanly to Public Portal
+    if (isAdminOpen || isTeacherOpen) {
       isAdminOpen = false;
-      document.getElementById('adminOverlay').classList.add('hidden');
-    }
-    if (isTeacherOpen) {
       isTeacherOpen = false;
+      admBackToReport = false;
+      document.getElementById('aStuBackBtn')?.classList.add('hidden');
+      document.getElementById('adminOverlay').classList.add('hidden');
       document.getElementById('teacherOverlay').classList.add('hidden');
+      if (/^#teacher/i.test(window.location.hash)) {
+        replaceNavState({ view: 'public', tab: activeTab }, window.location.pathname + window.location.search);
+      }
+      switchTab((st && st.view === 'public' && st.tab) || activeTab || 'result', true);
+      refreshUI();
+      if (!st || st.root) {
+        navSilenced = false;
+        pushNavState({ view: 'public', tab: activeTab });
+      }
+      return;
     }
-    switchTab(st.tab || 'result', true);
-    refreshUI();
+
+    // 6. On Public Portal Tab 1 with Grade Card shown -> Back clears the result card & returns to Search!
+    if (activeTab === 'result' && currentResult && (!st || st.root || !st.hasResult)) {
+      clearResult();
+      if (!st || st.root) {
+        navSilenced = false;
+        pushNavState({ view: 'public', tab: 'result', hasResult: false });
+      }
+      return;
+    }
+
+    // 7. Switching back between public tabs
+    if (st && !st.root && st.view === 'public' && st.tab && st.tab !== activeTab) {
+      switchTab(st.tab, true);
+      refreshUI();
+      return;
+    }
+
+    // 8. On non-Result public tab hitting root -> return to Result tab instead of exiting!
+    if (activeTab !== 'result') {
+      switchTab('result', true);
+      refreshUI();
+      navSilenced = false;
+      pushNavState({ view: 'public', tab: 'result' });
+      return;
+    }
+
+    // 9. Root Public Portal (Result tab, no card, no overlays) -> Double-Back Exit Guard!
+    const now = Date.now();
+    if (now < idxExitUntil) {
+      idxExitUntil = 0;
+      try { history.back(); } catch (e) {}
+      return;
+    }
+    idxExitUntil = now + 2500;
+    navSilenced = false;
+    pushNavState({ view: 'public', tab: 'result' });
+    toast('ℹ️ സൈറ്റിൽ നിന്ന് പുറത്തുപോകാൻ ഒരിക്കൽ കൂടി Back അമർത്തുക');
   } finally {
     navSilenced = false;
   }
@@ -2417,6 +2604,9 @@ function searchResult() {
     return;
   }
   renderGradeCard(stu, m);
+  if (!(history.state && history.state.nsdNav && history.state.view === 'public' && history.state.tab === 'result' && history.state.hasResult)) {
+    pushNavState({ view: 'public', tab: 'result', hasResult: true });
+  }
 }
 
 function renderGradeCard(stu, m) {
@@ -3114,8 +3304,7 @@ async function openAdminOrLogin() {
   errEl.textContent = '❌ തെറ്റായ യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ്!';
   document.getElementById('lUser').value = '';
   document.getElementById('lPass').value = '';
-  document.getElementById('loginModal').classList.remove('hidden');
-  pushNavState({ view: 'modal', modal: 'loginModal' });
+  openIdxModal('loginModal');
   document.getElementById('lUser').focus();
 }
 
@@ -3148,7 +3337,12 @@ async function doLogin() {
       saveAdminSession(data.token, data.adminUser || u);
       document.getElementById('loginModal').classList.add('hidden');
       applyFetchedPayload(data, true);
-      openAdmin();
+      if (history.state && history.state.nsdNav && history.state.modal === 'loginModal') {
+        replaceNavState({ view: 'admin', admTab: currentAdmTab });
+        openAdmin(true);
+      } else {
+        openAdmin(false);
+      }
       toast('🔓 സുരക്ഷിത അഡ്മിൻ ലോഗിൻ വിജയിച്ചു!');
     } else if (data && data.ok && !data.token) {
       errEl.textContent = '⚠️ പുതിയ Apps Script (Code.gs) ഇതുവരെ Deploy ചെയ്തിട്ടില്ല! Manage deployments → New version ആയി Deploy ചെയ്യുക.';
@@ -3177,10 +3371,15 @@ function openAdmin(fromPop = false) {
 }
 
 function closeAdmin() {
+  const wasOpen = isAdminOpen;
   isAdminOpen = false;
   admBackToReport = false;
   document.getElementById('aStuBackBtn')?.classList.add('hidden');
   document.getElementById('adminOverlay').classList.add('hidden');
+  if (wasOpen) {
+    idxNavEpoch++;
+    replaceNavState({ view: 'public', tab: activeTab });
+  }
   refreshUI();
 }
 
@@ -3478,11 +3677,11 @@ function askDeleteYear(i) {
   pendingDeleteYear = i;
   document.getElementById('delYearModalTxt').textContent =
     `"${item.year}" എന്ന വർഷവും അതിലുള്ള ${cnt} വിദ്യാർത്ഥികളുടെ ഡാറ്റയും പൂർണ്ണമായി നീക്കം ചെയ്യണോ? (ഡാറ്റ സൂക്ഷിക്കാനാണെങ്കിൽ Delete ചെയ്യാതെ Inactive ആക്കിയാൽ മതി.)`;
-  document.getElementById('delYearModal').classList.remove('hidden');
+  openIdxModal('delYearModal');
 }
 
 function confirmDeleteYear() {
-  document.getElementById('delYearModal').classList.add('hidden');
+  closeIdxModal('delYearModal');
   if (pendingDeleteYear === null || CFG.years.length <= 1) return;
   const removed = CFG.years.splice(pendingDeleteYear, 1)[0];
   pendingDeleteYear = null;
@@ -3655,7 +3854,22 @@ function clearPromoPreview() {
   if (area) area.classList.add('hidden');
 }
 
+function quickCreateNextYearForPromo() {
+  if (!hasFeat('promotion')) return toast('🔒 നിങ്ങളുടെ പ്ലാനിൽ പ്രമോഷൻ സൗകര്യം ലഭ്യമല്ല!');
+  const yr = suggestNextYear();
+  if (CFG.years.some(item => item.year === yr)) return toast(`ℹ️ "${yr}" ഇതിനകം നിലവിലുണ്ട്!`);
+  // In promotion-only mode (without multiYear), keep single active year cleanly by archiving old years
+  CFG.years.forEach(item => { item.active = false; });
+  CFG.years.unshift({ year: yr, examTitle: `വാർഷിക പരീക്ഷാ ഫലം ${yr}`, active: true });
+  CFG.defaultYear = yr;
+  activeYear = yr;
+  onAdminMutate();
+  refreshUI();
+  toast(`✅ ${yr} പുതിയ വർഷം ചേർത്തു — ഇപ്പോൾ പ്രമോഷൻ നടത്താം!`);
+}
+
 function loadPromoList() {
+  if (!hasFeat('promotion')) return toast('🔒 നിങ്ങളുടെ പ്ലാനിൽ ക്ലാസ്സ് പ്രമോഷൻ സൗകര്യം ലഭ്യമല്ല!');
   const fromY = document.getElementById('prFromYear').value;
   const fromM = document.getElementById('prFromMad').value;
   const fromC = document.getElementById('prFromCls').value;
@@ -3743,11 +3957,12 @@ function onPromoClassChange(i, newCls) {
 function renderPromoTable() {
   const fromM = document.getElementById('prFromMad').value;
   const toY = document.getElementById('prToYear').value;
+  const showBrCol = hasFeat('multiBranch') || CFG.madrasas.length > 1;
 
   const pCnt = promoRowsCache.filter(r => r.action === 'promote').length;
   const rCnt = promoRowsCache.filter(r => r.action === 'repeat').length;
   const tCnt = promoRowsCache.filter(r => r.action === 'tc').length;
-  const trCnt = promoRowsCache.filter(r => !r.alreadyExists && (r.action === 'promote' || r.action === 'repeat') && r.targetMad !== fromM).length;
+  const trCnt = showBrCol ? promoRowsCache.filter(r => !r.alreadyExists && (r.action === 'promote' || r.action === 'repeat') && r.targetMad !== fromM).length : 0;
   document.getElementById('promoSummaryTxt').textContent =
     `ആകെ ${promoRowsCache.length} കുട്ടികൾ • ✅ പ്രമോട്ട്: ${pCnt} • 🔁 അതേ ക്ലാസ്സ്: ${rCnt} • 🚪 TC: ${tCnt}` + (trCnt ? ` • 🔄 ബ്രാഞ്ച് മാറ്റം: ${trCnt}` : '');
 
@@ -3762,7 +3977,7 @@ function renderPromoTable() {
         <td style="white-space:nowrap">${esc(r.st.RegNo)}</td>
         <td>${esc(r.st.StudentName)}</td>
         <td style="text-align:center;white-space:nowrap;color:${r.pass ? '#007965' : '#dc2626'}">${resBadge}</td>
-        <td colspan="3" style="text-align:center;color:#64748b;font-size:11.5px;font-weight:800">ℹ️ ${esc(toY)}-ൽ ഇതിനകം ചേർത്തിട്ടുണ്ട്</td>
+        <td colspan="${showBrCol ? 3 : 2}" style="text-align:center;color:#64748b;font-size:11.5px;font-weight:800">ℹ️ ${esc(toY)}-ൽ ഇതിനകം ചേർത്തിട്ടുണ്ട്</td>
       </tr>`;
     }
 
@@ -3796,13 +4011,13 @@ function renderPromoTable() {
       <td>${esc(r.st.StudentName)}</td>
       <td style="text-align:center;white-space:nowrap;color:${r.pass ? '#007965' : '#dc2626'}">${resBadge}</td>
       <td>${actSelect}</td>
-      <td>${madCell}</td>
+      ${showBrCol ? `<td>${madCell}</td>` : ''}
       <td>${clsCell}</td>
     </tr>`;
   }).join('');
 
   document.getElementById('promoTbl').innerHTML = `
-    <thead><tr><th>#</th><th>Roll</th><th>B/G</th><th>RegNo</th><th>പേര്</th><th>ഫലം</th><th>നടപടി (${esc(toY)})</th><th>പുതിയ ബ്രാഞ്ച്</th><th>പുതിയ ക്ലാസ്സ്</th></tr></thead>
+    <thead><tr><th>#</th><th>Roll</th><th>B/G</th><th>RegNo</th><th>പേര്</th><th>ഫലം</th><th>നടപടി (${esc(toY)})</th>${showBrCol ? '<th>പുതിയ ബ്രാഞ്ച്</th>' : ''}<th>പുതിയ ക്ലാസ്സ്</th></tr></thead>
     <tbody>${rowsHtml}</tbody>`;
 }
 
@@ -3821,6 +4036,7 @@ function bulkPromoAction(act) {
 }
 
 function executePromotion() {
+  if (!hasFeat('promotion')) return toast('🔒 നിങ്ങളുടെ പ്ലാനിൽ ക്ലാസ്സ് പ്രമോഷൻ സൗകര്യം ലഭ്യമല്ല!');
   if (!promoRowsCache.length) return;
   const fromM = document.getElementById('prFromMad').value;
   const fromC = document.getElementById('prFromCls').value;
@@ -4523,7 +4739,7 @@ function confirmReset() {
   activeMadrasa = CFG.madrasas[0].code;
   activeYear = CFG.defaultYear || '2027';
   stuPhotoObj = null;
-  document.getElementById('resetModal').classList.add('hidden');
+  closeIdxModal('resetModal');
   rebuildIndexes();
   saveLocalState(); syncAssetImages(); refreshUI();
   if (CLOUD_SYNC_URL) pullFromSheet(true, true);
@@ -4779,8 +4995,7 @@ function openTeacherPortal(preMad, preCls) {
     ).join('');
     fillTeacherLoginClasses(preCls);
   }
-  modal.classList.remove('hidden');
-  pushNavState({ view: 'teacherLogin' });
+  openIdxModal('teacherLoginModal');
   if (enabled) setTimeout(() => document.getElementById('tLogPin').focus(), 80);
 }
 
@@ -4794,10 +5009,10 @@ function fillTeacherLoginClasses(preCls) {
 }
 
 function closeTeacherLogin() {
-  document.getElementById('teacherLoginModal').classList.add('hidden');
   if (/^#teacher/i.test(window.location.hash)) {
-    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+    replaceNavState({ view: 'public', tab: activeTab }, window.location.pathname + window.location.search);
   }
+  closeIdxModal('teacherLoginModal');
 }
 
 async function doTeacherLogin() {
@@ -4840,7 +5055,12 @@ async function doTeacherLogin() {
       });
       teacherDirty = false;
       document.getElementById('teacherLoginModal').classList.add('hidden');
-      openTeacherWorkspace();
+      if (history.state && history.state.nsdNav && history.state.modal === 'teacherLoginModal') {
+        replaceNavState({ view: 'teacher' });
+        openTeacherWorkspace(true);
+      } else {
+        openTeacherWorkspace(false);
+      }
       toast(`🔓 ${data.cls} മാർക്ക് എൻട്രി തുറന്നു!`);
     } else if (data && data.ok && !data.token) {
       errEl.textContent = '⚠️ പുതിയ Apps Script (Code.gs) Deploy ചെയ്തിട്ടില്ല!';
@@ -5145,8 +5365,11 @@ function doTeacherLogout(silent = false) {
   teacherDirty = false;
   isTeacherOpen = false;
   document.getElementById('teacherOverlay').classList.add('hidden');
+  idxNavEpoch++;
   if (/^#teacher/i.test(window.location.hash)) {
-    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+    replaceNavState({ view: 'public', tab: activeTab }, window.location.pathname + window.location.search);
+  } else {
+    replaceNavState({ view: 'public', tab: activeTab });
   }
   if (tok && CLOUD_SYNC_URL) {
     fetch(CLOUD_SYNC_URL, {
@@ -5162,7 +5385,10 @@ function doTeacherLogout(silent = false) {
    INITIALIZATION ON WINDOW LOAD (Instant Cache Paint + Smart ETag Sync)
    ========================================================================== */
 window.onload = async function () {
-  try { history.replaceState({ nsdNav: true, view: 'public', tab: 'result' }, ''); } catch (e) {}
+  try {
+    history.replaceState({ nsdNav: true, root: true, epoch: idxNavEpoch, view: 'public', tab: 'result' }, '');
+    history.pushState({ nsdNav: true, epoch: idxNavEpoch, view: 'public', tab: 'result' }, '');
+  } catch (e) {}
   updateProviderLinks(PROVIDER_INFO);
 
   if (!TENANT_ID) {

@@ -222,7 +222,7 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
     <label class="lbl">WhatsApp നമ്പർ:</label><input id="ePhone" class="inp">
     <label class="lbl">കുറിപ്പ്:</label><input id="eNotes" class="inp">
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('editModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="saCloseModal('editModal')">റദ്ദാക്കുക</button>
       <button type="button" class="btn btn-sm" onclick="saveTenantEdit()">💾 സേവ് ചെയ്യുക</button>
     </div>
   </div>
@@ -269,7 +269,7 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
     </div>
 
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('planModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="saCloseModal('planModal')">റദ്ദാക്കുക</button>
       <button type="button" id="pmSaveBtn" class="btn btn-sm" onclick="savePlanModal()">💾 പ്ലാൻ സേവ് ചെയ്യുക</button>
     </div>
   </div>
@@ -304,7 +304,7 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
     <h3 style="font-size:17px;font-weight:900;color:#991b1b;margin-bottom:8px">⚠️ പ്ലാൻ നീക്കം ചെയ്യണോ?</h3>
     <p id="delPlanTxt" style="font-size:13px;font-weight:700;color:#334155"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('delPlanModal').classList.add('hidden')">റദ്ദാക്കുക</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="saCloseModal('delPlanModal')">റദ്ദാക്കുക</button>
       <button type="button" class="btn btn-red btn-sm" onclick="confirmDeletePlan()">🗑️ നീക്കം ചെയ്യുക</button>
     </div>
   </div>
@@ -322,6 +322,13 @@ let TENANTS = [];
 let LAST_CREATED_MSG = '';
 let PENDING_DEL_PLAN_IDX = -1;
 let PENDING_DEL_TENANT = null;
+const SA_MODAL_IDS = ['planModal', 'editModal', 'delTenantModal', 'delPlanModal'];
+let CURRENT_TAB = 1;
+let SA_NAV_SILENT = false;
+let SA_SILENT_POP = false;
+let SA_SILENT_POP_TMR = null;
+let SA_GUARD_ARMED = false;
+let SA_EXIT_UNTIL = 0;
 
 const PLAN_FEATURES_META = [
   { key: 'toppers', label: '🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്' },
@@ -331,7 +338,8 @@ const PLAN_FEATURES_META = [
   { key: 'annPoster', label: '📢 അനൗൺസ്മെന്റ് പോസ്റ്റർ & QR' },
   { key: 'teacherPortal', label: '👳‍♂️ ടീച്ചർ മാർക്ക് എൻട്രി (PIN)' },
   { key: 'scheduleLock', label: '⏳ പബ്ലിഷിംഗ് ഷെഡ്യൂൾ (Countdown)' },
-  { key: 'multiYear', label: '📅 വർഷങ്ങൾ (Archive & Promotion)' },
+  { key: 'multiYear', label: '📅 വർഷങ്ങൾ (Multi-Year Archive)' },
+  { key: 'promotion', label: '🎓 ക്ലാസ്സ് പ്രമോഷൻ / ബ്രാഞ്ച് മാറ്റം / TC' },
   { key: 'classReports', label: '📋 ക്ലാസ്സ് സമ്മറി & സ്റ്റുഡന്റ് PDF' },
   { key: 'customLogo', label: '🎨 സ്വന്തം മദ്റസ ലോഗോ അപ്‌ലോഡ്' },
   { key: 'multiBranch', label: '🕌 മൾട്ടി-ബ്രാഞ്ച് (ഒന്നിലധികം മദ്റസ)' }
@@ -339,9 +347,9 @@ const PLAN_FEATURES_META = [
 
 function fallbackDefaultPlans() {
   return [
-    { code: 'BASIC', name: '🔹 BASIC', price: '₹999 / വർഷം', maxStudents: 250, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: false, annPoster: false, teacherPortal: false, scheduleLock: false, multiYear: false, classReports: true, customLogo: true, multiBranch: false } },
-    { code: 'PRO', name: '⭐ PRO', price: '₹1,999 / വർഷം', maxStudents: 0, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, classReports: true, customLogo: true, multiBranch: false } },
-    { code: 'PREMIUM', name: '👑 PREMIUM', price: '₹2,999 / വർഷം', maxStudents: 0, maxBranches: 0, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, classReports: true, customLogo: true, multiBranch: true } }
+    { code: 'BASIC', name: '🔹 BASIC', price: '₹999 / വർഷം', maxStudents: 250, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: false, annPoster: false, teacherPortal: false, scheduleLock: false, multiYear: false, promotion: false, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PRO', name: '⭐ PRO', price: '₹1,999 / വർഷം', maxStudents: 0, maxBranches: 1, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: false } },
+    { code: 'PREMIUM', name: '👑 PREMIUM', price: '₹2,999 / വർഷം', maxStudents: 0, maxBranches: 0, features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: true, teacherPortal: true, scheduleLock: true, multiYear: true, promotion: true, classReports: true, customLogo: true, multiBranch: true } }
   ];
 }
 
@@ -417,8 +425,10 @@ async function doSuperLogin() {
 }
 
 function openDash() {
+  const wasHidden = document.getElementById('dashView').classList.contains('hidden');
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('dashView').classList.remove('hidden');
+  if (wasHidden) saInitNavStack();
   document.getElementById('saUserInfo').textContent = `👤 ലോഗിൻ: ${SA_USER}`;
   document.getElementById('cExp').value = document.getElementById('cExp').value || defaultOneYearExpiry();
   fillProviderForm();
@@ -455,11 +465,17 @@ function doSuperLogout(silent = false) {
   if (!silent) toast('🔒 ലോഗൗട്ട് ചെയ്തു');
 }
 
-function showTab(n) {
+function showTab(n, fromPop = false) {
+  const next = [1, 2, 3, 4].includes(Number(n)) ? Number(n) : 1;
+  const changed = CURRENT_TAB !== next;
+  CURRENT_TAB = next;
   [1, 2, 3, 4].forEach(i => {
-    document.getElementById('sp-' + i)?.classList.toggle('hidden', i !== n);
-    document.getElementById('st-' + i)?.classList.toggle('active', i === n);
+    document.getElementById('sp-' + i)?.classList.toggle('hidden', i !== next);
+    document.getElementById('st-' + i)?.classList.toggle('active', i === next);
   });
+  if (!fromPop && changed && !SA_NAV_SILENT) {
+    saPushState({ tab: next, modal: null });
+  }
 }
 
 function renderKpis() {
@@ -624,7 +640,7 @@ function openEditModal(tid) {
   document.getElementById('ePass').value = '';
   document.getElementById('ePhone').value = t.contactPhone || '';
   document.getElementById('eNotes').value = t.notes || '';
-  document.getElementById('editModal').classList.remove('hidden');
+  saOpenModal('editModal');
 }
 
 async function saveTenantEdit() {
@@ -644,7 +660,7 @@ async function saveTenantEdit() {
   });
   if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സേവ് ചെയ്യാനായില്ല'));
   TENANTS = data.tenants || TENANTS;
-  document.getElementById('editModal').classList.add('hidden');
+  saCloseModal('editModal');
   renderKpis(); renderTenants();
   toast('✅ മാറ്റങ്ങൾ സേവ് ചെയ്തു!');
 }
@@ -759,13 +775,13 @@ function openDeleteTenantModal(tid) {
   const inp = document.getElementById('dtConfirmInp');
   inp.value = '';
   checkDelTenantInput();
-  document.getElementById('delTenantModal').classList.remove('hidden');
+  saOpenModal('delTenantModal');
   setTimeout(() => inp.focus(), 60);
 }
 
 function closeDeleteTenantModal() {
   PENDING_DEL_TENANT = null;
-  document.getElementById('delTenantModal').classList.add('hidden');
+  saCloseModal('delTenantModal');
 }
 
 function checkDelTenantInput() {
@@ -821,7 +837,8 @@ function renderPlans() {
       ? (p.maxBranches > 0 ? `🕌 പരമാവധി ${p.maxBranches} ബ്രാഞ്ച്` : '🕌 Unlimited ബ്രാഞ്ചുകൾ')
       : '🕌 1 മദ്റസ മാത്രം';
     const chips = PLAN_FEATURES_META.map(f => {
-      const on = !!(p.features && p.features[f.key]);
+      const feats = p.features || {};
+      const on = (f.key === 'promotion' && !('promotion' in feats)) ? !!feats.multiYear : !!feats[f.key];
       return `<span class="feat-chip ${on ? 'feat-on' : 'feat-off'}">${on ? '✅' : '✖️'} ${esc(f.label)}</span>`;
     }).join('');
     return `
@@ -865,7 +882,7 @@ function openPlanModal(idx, presetObj) {
   const isEdit = idx >= 0 && PLANS[idx];
   const src = presetObj || (isEdit ? PLANS[idx] : {
     code: '', name: '', price: '', maxStudents: 0, maxBranches: 0,
-    features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: false, teacherPortal: false, scheduleLock: true, multiYear: false, classReports: true, customLogo: true, multiBranch: false }
+    features: { toppers: true, attendance: true, resultDownload: true, topperPoster: true, annPoster: false, teacherPortal: false, scheduleLock: true, multiYear: false, promotion: true, classReports: true, customLogo: true, multiBranch: false }
   });
   document.getElementById('pmIdx').value = String(isEdit ? idx : -1);
   document.getElementById('pmTitle').textContent = isEdit ? `✏️ പ്ലാൻ എഡിറ്റ് — ${src.name} (${src.code})` : '📦 പുതിയ പ്ലാൻ നിർമ്മിക്കുക';
@@ -878,12 +895,13 @@ function openPlanModal(idx, presetObj) {
   document.getElementById('pmMaxBr').value = src.maxBranches || 0;
 
   document.getElementById('pmFeatGrid').innerHTML = PLAN_FEATURES_META.map(f => {
-    const checked = !!(src.features && src.features[f.key]);
+    const feats = src.features || {};
+    const checked = (f.key === 'promotion' && !('promotion' in feats)) ? !!feats.multiYear : !!feats[f.key];
     const extra = f.key === 'multiBranch' ? ' onchange="toggleBranchLimitBox()"' : '';
     return `<label class="feat-chk"><input type="checkbox" id="pf-${f.key}" ${checked ? 'checked' : ''}${extra}><span>${esc(f.label)}</span></label>`;
   }).join('');
   toggleBranchLimitBox();
-  document.getElementById('planModal').classList.remove('hidden');
+  saOpenModal('planModal');
 }
 
 function clonePlan(idx) {
@@ -921,7 +939,7 @@ async function savePlanModal() {
     const data = await apiPost({ action: 'superSavePlans', token: SA_TOKEN, plans: nextPlans });
     if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സേവ് ചെയ്യാനായില്ല'));
     PLANS = data.plans || nextPlans;
-    document.getElementById('planModal').classList.add('hidden');
+    saCloseModal('planModal');
     renderPlans();
     renderPlanSelects();
     renderTenants();
@@ -942,11 +960,11 @@ function askDeletePlan(idx) {
   }
   PENDING_DEL_PLAN_IDX = idx;
   document.getElementById('delPlanTxt').textContent = `"${p.name}" (${p.code}) എന്ന പ്ലാൻ പൂർണ്ണമായി നീക്കം ചെയ്യണോ?`;
-  document.getElementById('delPlanModal').classList.remove('hidden');
+  saOpenModal('delPlanModal');
 }
 
 async function confirmDeletePlan() {
-  document.getElementById('delPlanModal').classList.add('hidden');
+  saCloseModal('delPlanModal');
   if (PENDING_DEL_PLAN_IDX < 0 || PLANS.length <= 1) return;
   const nextPlans = PLANS.filter((_, i) => i !== PENDING_DEL_PLAN_IDX);
   PENDING_DEL_PLAN_IDX = -1;
@@ -961,6 +979,132 @@ async function confirmDeletePlan() {
     toast('⚠️ പിശക്: ' + e.message);
   }
 }
+
+
+/* ==================== BACK BUTTON & HISTORY GUARD (NEVER EXIT ACCIDENTALLY) ==================== */
+function saAnyOpenModal() {
+  for (let i = 0; i < SA_MODAL_IDS.length; i++) {
+    const el = document.getElementById(SA_MODAL_IDS[i]);
+    if (el && !el.classList.contains('hidden')) return SA_MODAL_IDS[i];
+  }
+  return null;
+}
+
+function saPushState(st) {
+  try {
+    history.pushState({ saNav: true, gestureBacked: SA_GUARD_ARMED, ...st }, '');
+  } catch (e) {}
+}
+
+function saInitNavStack() {
+  try {
+    history.replaceState({ saNav: true, root: true, tab: 1, modal: null }, '');
+    history.pushState({ saNav: true, gestureBacked: SA_GUARD_ARMED, tab: CURRENT_TAB, modal: null }, '');
+  } catch (e) {}
+}
+
+function saArmGuardOnGesture() {
+  if (SA_GUARD_ARMED) return;
+  SA_GUARD_ARMED = true;
+  if (document.getElementById('dashView').classList.contains('hidden')) return;
+  const st = history.state;
+  if (!st || !st.saNav || st.root || !st.gestureBacked) {
+    try {
+      history.replaceState({ saNav: true, root: true, tab: 1, modal: null }, '');
+      history.pushState({ saNav: true, gestureBacked: true, tab: CURRENT_TAB, modal: saAnyOpenModal() }, '');
+    } catch (e) {}
+  }
+}
+
+document.addEventListener('pointerdown', saArmGuardOnGesture, { passive: true });
+document.addEventListener('keydown', e => {
+  saArmGuardOnGesture();
+  if (e.key === 'Escape') {
+    const m = saAnyOpenModal();
+    if (m) {
+      if (m === 'delTenantModal') closeDeleteTenantModal();
+      else saCloseModal(m);
+    }
+  }
+});
+
+function saOpenModal(id) {
+  SA_SILENT_POP = false;
+  clearTimeout(SA_SILENT_POP_TMR);
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('hidden');
+  if (!(history.state && history.state.saNav && history.state.modal === id)) {
+    saPushState({ tab: CURRENT_TAB, modal: id });
+  }
+}
+
+function saCloseModal(id, fromPop = false) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
+  if (!fromPop && history.state && history.state.saNav && history.state.modal === id) {
+    SA_SILENT_POP = true;
+    clearTimeout(SA_SILENT_POP_TMR);
+    SA_SILENT_POP_TMR = setTimeout(() => { SA_SILENT_POP = false; }, 350);
+    try { history.back(); } catch (e) { SA_SILENT_POP = false; }
+  }
+}
+
+window.addEventListener('popstate', ev => {
+  if (SA_SILENT_POP) {
+    SA_SILENT_POP = false;
+    clearTimeout(SA_SILENT_POP_TMR);
+    return;
+  }
+  const dashVisible = !document.getElementById('dashView').classList.contains('hidden');
+  if (!dashVisible) return;
+
+  // 1. If any modal is open (Edit Plan / Create Plan / Edit Client / Delete Confirm), close it & stay on current tab!
+  const openMid = saAnyOpenModal();
+  if (openMid) {
+    SA_MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    PENDING_DEL_TENANT = null;
+    PENDING_DEL_PLAN_IDX = -1;
+    const st = ev && ev.state;
+    if (!st || !st.saNav || st.root) {
+      saPushState({ tab: CURRENT_TAB, modal: null });
+    }
+    return;
+  }
+
+  const st = ev && ev.state;
+  // 2. Navigating back to another Super Admin tab
+  if (st && st.saNav && !st.root) {
+    const targetTab = Number(st.tab) || 1;
+    if (targetTab !== CURRENT_TAB) {
+      showTab(targetTab, true);
+      return;
+    }
+    // Same-tab duplicate entry -> step cleanly back to Tab 1 if not already on Tab 1
+    if (CURRENT_TAB !== 1) {
+      showTab(1, true);
+      return;
+    }
+  }
+
+  // 3. Reached root guard: if on Tab 2/3/4, return to Tab 1 instead of exiting!
+  if (CURRENT_TAB !== 1) {
+    showTab(1, true);
+    saPushState({ tab: 1, modal: null });
+    return;
+  }
+
+  // 4. Already on Tab 1 with no modals open -> Double-Back Exit Guard!
+  const now = Date.now();
+  if (now < SA_EXIT_UNTIL) {
+    SA_EXIT_UNTIL = 0;
+    try { history.back(); } catch (e) {}
+    return;
+  }
+  SA_EXIT_UNTIL = now + 2500;
+  saPushState({ tab: 1, modal: null });
+  toast('ℹ️ സൈറ്റിൽ നിന്ന് പുറത്തുപോകാൻ ഒരിക്കൽ കൂടി Back അമർത്തുക');
+});
 
 window.onload = function () {
   document.getElementById('lApiUrl').value = API_URL;
