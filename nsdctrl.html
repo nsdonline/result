@@ -137,7 +137,12 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
       <div><label class="lbl">📅 വാർഷിക കാലാവധി (Expiry Date):</label><input id="cExp" type="date" class="inp"></div>
       <div><label class="lbl">📅 ആദ്യ പരീക്ഷാ വർഷം:</label><input id="cYear" class="inp" value="2026-27"></div>
       <div><label class="lbl">📱 ക്ലയന്റ് WhatsApp നമ്പർ (91 സഹിതം):</label><input id="cPhone" class="inp" placeholder="919876543210"></div>
-      <div><label class="lbl">👨‍🎓 പരമാവധി കുട്ടികൾ (0 = Unlimited):</label><input id="cMax" type="number" class="inp" value="0"></div>
+      <div><label class="lbl">👨‍🎓 പരമാവധി കുട്ടികൾ (0 = പ്ലാൻ ഡിഫോൾട്ട് / Unlimited):</label><input id="cMax" type="number" min="0" class="inp" value="0"></div>
+      <div>
+        <label class="lbl">🕌 പരമാവധി ബ്രാഞ്ചുകൾ (0 = പ്ലാൻ ഡിഫോൾട്ട്, 1 = ഒന്ന് മാത്രം):</label>
+        <input id="cMaxBr" type="number" min="0" class="inp" value="0">
+        <div id="cBrHint" style="font-size:11px;font-weight:700;color:#3e6d62;margin-top:2px"></div>
+      </div>
       <div><label class="lbl">📊 നിലവിലുള്ള ഷീറ്റ് ലിങ്ക് ചെയ്യാൻ (Optional — ഒഴിച്ചിട്ടാൽ പുതിയ ഷീറ്റ് ഉണ്ടാക്കും):</label><input id="cExistSheet" class="inp" placeholder="ഒഴിച്ചിടുക (പുതിയ ഷീറ്റ് ഓട്ടോ ഉണ്ടാകും)"></div>
     </div>
     <label class="lbl">📝 കുറിപ്പ് (Notes — അഡ്മിന് മാത്രം):</label>
@@ -209,7 +214,8 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
         <select id="ePlan" class="inp"></select>
       </div>
       <div><label class="lbl">കാലാവധി (Expiry Date):</label><input id="eExp" type="date" class="inp"></div>
-      <div><label class="lbl">പരമാവധി കുട്ടികൾ (0=Unlimited):</label><input id="eMax" type="number" class="inp"></div>
+      <div><label class="lbl">പരമാവധി കുട്ടികൾ (0=പ്ലാൻ ഡിഫോൾട്ട്):</label><input id="eMax" type="number" min="0" class="inp"></div>
+      <div><label class="lbl">🕌 പരമാവധി ബ്രാഞ്ചുകൾ (0=പ്ലാൻ ഡിഫോൾട്ട്, 1=ഒന്ന്):</label><input id="eMaxBr" type="number" min="0" class="inp"></div>
       <div><label class="lbl">ക്ലയന്റ് അഡ്മിൻ Username:</label><input id="eUser" class="inp"></div>
       <div><label class="lbl">പുതിയ അഡ്മിൻ പാസ്‌വേഡ് (മാറ്റണമെങ്കിൽ മാത്രം):</label><input id="ePass" type="text" class="inp" placeholder="ഒഴിച്ചിട്ടാൽ മാറില്ല"></div>
     </div>
@@ -269,6 +275,29 @@ body{background:var(--mint);color:var(--ink);min-height:100vh;padding:12px}
   </div>
 </div>
 
+<!-- DELETE CLIENT TENANT WARNING MODAL -->
+<div id="delTenantModal" class="modal-bg hidden">
+  <div class="card" style="width:100%;max-width:440px;margin:0;border:3px solid var(--danger)">
+    <div style="text-align:center;margin-bottom:8px">
+      <div style="font-size:40px;line-height:1">⚠️</div>
+      <h3 style="font-size:18px;font-weight:900;color:#991b1b;margin-top:6px">മദ്റസ പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്യണോ?</h3>
+    </div>
+    <div id="dtInfoBox" style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;color:#7f1d1d;margin-bottom:10px"></div>
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:800;color:#06362d;background:#f0f7f4;border:1.5px solid #c6e6d8;border-radius:11px;padding:9px 10px;cursor:pointer">
+      <input type="checkbox" id="dtDelSheetChk" checked style="width:18px;height:18px;margin-top:1px;accent-color:#dc2626;flex-shrink:0">
+      <span>🗑️ ഗൂഗിൾ ഡ്രൈവിലെ ഈ മദ്റസയുടെ ഗൂഗിൾ ഷീറ്റും (Students, Config, Summary) Trash-ലേക്ക് നീക്കം ചെയ്യുക</span>
+    </label>
+    <div style="margin-top:10px">
+      <label class="lbl" id="dtConfirmLbl" style="color:#991b1b"></label>
+      <input id="dtConfirmInp" class="inp" style="border-color:#fca5a5;text-align:center;font-weight:900" placeholder="Portal ID ടൈപ്പ് ചെയ്യുക" oninput="checkDelTenantInput()">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="closeDeleteTenantModal()">റദ്ദാക്കുക</button>
+      <button type="button" id="dtSubmitBtn" class="btn btn-red btn-sm" disabled style="opacity:.45;cursor:not-allowed" onclick="executeDeleteTenant()">🗑️ എല്ലാം ഡിലീറ്റ് ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
 <!-- DELETE PLAN CONFIRM MODAL -->
 <div id="delPlanModal" class="modal-bg hidden">
   <div class="card" style="width:100%;max-width:390px;margin:0;border:2.5px solid var(--danger)">
@@ -292,6 +321,7 @@ let PLANS = [];
 let TENANTS = [];
 let LAST_CREATED_MSG = '';
 let PENDING_DEL_PLAN_IDX = -1;
+let PENDING_DEL_TENANT = null;
 
 const PLAN_FEATURES_META = [
   { key: 'toppers', label: '🏆 ടോപ്പേഴ്‌സ് ലിസ്റ്റ്' },
@@ -465,6 +495,8 @@ function renderTenants() {
     const stLbl = t.effectiveStatus === 'ACTIVE' ? '✅ ACTIVE' : (t.effectiveStatus === 'EXPIRED' ? '⏳ EXPIRED' : '⛔ SUSPENDED');
     const url = tenantUrl(t.tenantId);
     const daysTxt = t.daysLeft !== null ? ` (${t.daysLeft >= 0 ? t.daysLeft + ' ദിവസം ബാക്കി' : Math.abs(t.daysLeft) + ' ദിവസം കഴിഞ്ഞു'})` : '';
+    const pObj = getPlanByCode(t.plan);
+    const effBr = t.maxBranches === 1 ? '1 മദ്റസ' : (t.maxBranches > 1 ? `${t.maxBranches} ബ്രാഞ്ച്` : (pObj && pObj.features && pObj.features.multiBranch ? (pObj.maxBranches > 0 ? `${pObj.maxBranches} ബ്രാഞ്ച്` : 'Unlimited ബ്രാഞ്ച്') : '1 മദ്റസ'));
     return `
       <div class="t-card ${isExp ? 'exp' : (isWarn ? 'warn' : '')}">
         <div class="row-sb" style="margin-bottom:8px">
@@ -473,6 +505,7 @@ function renderTenants() {
               <strong style="font-size:15.5px;color:#00382e">${esc(t.clientName)}</strong>
               <span class="badge" style="background:${stCol}">${stLbl}</span>
               <span class="badge" style="background:#004d40">${esc(t.plan)}</span>
+              <span class="badge" style="background:#0f766e">🕌 ${esc(effBr)}</span>
             </div>
             <div style="font-size:12px;font-weight:800;color:#3e6d62;margin-top:3px">
               🌐 ID: <code>${esc(t.tenantId)}</code> &nbsp;•&nbsp; 📅 കാലാവധി: ${esc(t.expiryDate || 'Unlimited')}${esc(daysTxt)} &nbsp;•&nbsp; 👤 Admin: ${esc(t.adminUser)}
@@ -486,6 +519,7 @@ function renderTenants() {
             <button type="button" class="btn btn-sm ${t.status === 'ACTIVE' ? 'btn-red' : ''}" onclick="toggleTenantStatus('${esc(t.tenantId)}','${t.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${t.status === 'ACTIVE' ? '⛔ ലോക്ക്' : '✅ തുറക്കുക'}</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal('${esc(t.tenantId)}')">✏️ എഡിറ്റ്</button>
             <button type="button" class="btn btn-sm" onclick="sendRenewalWa('${esc(t.tenantId)}')">📲 WA</button>
+            <button type="button" class="btn btn-red btn-sm" title="ഈ മദ്റസയും എല്ലാ ഡാറ്റയും ഡിലീറ്റ് ചെയ്യുക" onclick="openDeleteTenantModal('${esc(t.tenantId)}')">🗑️ ഡിലീറ്റ്</button>
           </div>
         </div>
       </div>`;
@@ -517,7 +551,8 @@ async function createTenant() {
       expiryDate: document.getElementById('cExp').value,
       defaultYear: document.getElementById('cYear').value.trim() || '2026-27',
       contactPhone: document.getElementById('cPhone').value.trim(),
-      maxStudents: Number(document.getElementById('cMax').value) || 0,
+      maxStudents: Math.max(0, Number(document.getElementById('cMax').value) || 0),
+      maxBranches: Math.max(0, Number(document.getElementById('cMaxBr').value) || 0),
       existingSheetId: document.getElementById('cExistSheet').value.trim(),
       notes: document.getElementById('cNotes').value.trim()
     };
@@ -584,6 +619,7 @@ function openEditModal(tid) {
   document.getElementById('ePlan').value = t.plan;
   document.getElementById('eExp').value = t.expiryDate || '';
   document.getElementById('eMax').value = t.maxStudents || 0;
+  document.getElementById('eMaxBr').value = t.maxBranches || 0;
   document.getElementById('eUser').value = t.adminUser || 'admin';
   document.getElementById('ePass').value = '';
   document.getElementById('ePhone').value = t.contactPhone || '';
@@ -599,7 +635,8 @@ async function saveTenantEdit() {
     status: document.getElementById('eStatus').value,
     plan: document.getElementById('ePlan').value,
     expiryDate: document.getElementById('eExp').value,
-    maxStudents: Number(document.getElementById('eMax').value) || 0,
+    maxStudents: Math.max(0, Number(document.getElementById('eMax').value) || 0),
+    maxBranches: Math.max(0, Number(document.getElementById('eMaxBr').value) || 0),
     adminUser: document.getElementById('eUser').value.trim(),
     newAdminPass: document.getElementById('ePass').value.trim(),
     contactPhone: document.getElementById('ePhone').value.trim(),
@@ -695,13 +732,81 @@ function onCreatePlanChange() {
   const p = getPlanByCode(code);
   const hint = document.getElementById('cPlanHint');
   const maxInp = document.getElementById('cMax');
+  const brInp = document.getElementById('cMaxBr');
+  const brHint = document.getElementById('cBrHint');
   if (!p) return;
   if (maxInp) maxInp.value = p.maxStudents || 0;
+  if (brInp) brInp.value = 0;
+  const brTxt = p.features && p.features.multiBranch ? (p.maxBranches > 0 ? `പരമാവധി ${p.maxBranches} ബ്രാഞ്ച്` : 'Unlimited ബ്രാഞ്ച്') : '1 മദ്റസ മാത്രം';
+  if (brHint) brHint.textContent = `0 = പ്ലാൻ ഡിഫോൾട്ട് (${brTxt})`;
   if (hint) {
     const onCount = PLAN_FEATURES_META.filter(f => p.features && p.features[f.key]).length;
     const stuTxt = p.maxStudents > 0 ? `പരമാവധി ${p.maxStudents} കുട്ടികൾ` : 'Unlimited കുട്ടികൾ';
-    const brTxt = p.features && p.features.multiBranch ? (p.maxBranches > 0 ? `${p.maxBranches} ബ്രാഞ്ച്` : 'Unlimited ബ്രാഞ്ച്') : '1 മദ്റസ';
     hint.textContent = `✅ ${onCount}/${PLAN_FEATURES_META.length} സൗകര്യങ്ങൾ • ${stuTxt} • ${brTxt}`;
+  }
+}
+
+/* ==================== FULL TENANT DELETE WITH WARNING ==================== */
+function openDeleteTenantModal(tid) {
+  const t = TENANTS.find(x => x.tenantId === tid); if (!t) return;
+  PENDING_DEL_TENANT = t;
+  document.getElementById('dtInfoBox').innerHTML =
+    `🕌 മദ്റസ: <strong>${esc(t.clientName)}</strong><br>` +
+    `🌐 Portal ID: <code>${esc(t.tenantId)}</code> • പ്ലാൻ: ${esc(t.plan)}<br><br>` +
+    `❗ മുന്നറിയിപ്പ്: ഡിലീറ്റ് ചെയ്താൽ ഈ മദ്റസയുടെ പോർട്ടൽ ലിങ്കും വിദ്യാർത്ഥി ഡാറ്റയും സെറ്റിംഗ്സും പൂർണ്ണമായി നീക്കം ചെയ്യപ്പെടും!`;
+  document.getElementById('dtDelSheetChk').checked = true;
+  document.getElementById('dtConfirmLbl').textContent = `സ്ഥിരീകരിക്കാൻ "${t.tenantId}" എന്ന് താഴെ ടൈപ്പ് ചെയ്യുക:`;
+  const inp = document.getElementById('dtConfirmInp');
+  inp.value = '';
+  checkDelTenantInput();
+  document.getElementById('delTenantModal').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 60);
+}
+
+function closeDeleteTenantModal() {
+  PENDING_DEL_TENANT = null;
+  document.getElementById('delTenantModal').classList.add('hidden');
+}
+
+function checkDelTenantInput() {
+  const btn = document.getElementById('dtSubmitBtn');
+  if (!btn) return;
+  const typed = (document.getElementById('dtConfirmInp')?.value || '').trim().toLowerCase();
+  const ok = !!(PENDING_DEL_TENANT && typed === PENDING_DEL_TENANT.tenantId.toLowerCase());
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? '1' : '.45';
+  btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+}
+
+async function executeDeleteTenant() {
+  if (!PENDING_DEL_TENANT) return;
+  const tid = PENDING_DEL_TENANT.tenantId;
+  const cname = PENDING_DEL_TENANT.clientName;
+  const delSheet = !!document.getElementById('dtDelSheetChk')?.checked;
+  const btn = document.getElementById('dtSubmitBtn');
+  btn.disabled = true; btn.textContent = '⏳ ഡിലീറ്റ് ചെയ്യുന്നു...';
+  try {
+    const data = await apiPost({
+      action: 'superDeleteTenant',
+      token: SA_TOKEN,
+      tenantId: tid,
+      deleteSheet: delSheet
+    });
+    if (!data || !data.ok) {
+      btn.textContent = '🗑️ എല്ലാം ഡിലീറ്റ് ചെയ്യുക';
+      checkDelTenantInput();
+      return toast('❌ ' + ((data && data.error) || 'ഡിലീറ്റ് ചെയ്യാനായില്ല'));
+    }
+    TENANTS = data.tenants || TENANTS.filter(x => x.tenantId !== tid);
+    closeDeleteTenantModal();
+    renderKpis();
+    renderTenants();
+    renderPlans();
+    toast(`🗑️ "${cname}" (${tid}) ${data.sheetDeleted ? 'ഗൂഗിൾ ഷീറ്റ് ഉൾപ്പെടെ ' : ''}പൂർണ്ണമായി ഡിലീറ്റ് ചെയ്തു!`);
+  } catch (e) {
+    toast('⚠️ പിശക്: ' + e.message);
+  } finally {
+    btn.textContent = '🗑️ എല്ലാം ഡിലീറ്റ് ചെയ്യുക';
   }
 }
 

@@ -257,8 +257,8 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
       <div class="h-scroll" id="yearBar" style="justify-content:center"></div>
     </div>
 
-    <!-- Madrasa Selector Heading + Horizontal Scroll Buttons -->
-    <div class="sel-wrap">
+    <!-- Madrasa Selector Heading + Horizontal Scroll Buttons (Shown ONLY when multi-branch is enabled & 2+ branches exist) -->
+    <div class="sel-wrap hidden" id="madrasaBarWrap">
       <div class="sel-lbl">🕌 മദ്റസ തിരഞ്ഞെടുക്കുക</div>
       <div class="h-scroll" id="madrasaBar"></div>
     </div>
@@ -559,7 +559,15 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
 
     <!-- 2. BRANDING, LOGO & WEBSITE FOOTER -->
     <div class="card a-pane hidden" id="aPane-2">
-      <div class="sec-h"><span>🎨 2. ബ്രാൻഡിംഗ്, ലോഗോ &amp; ഫൂട്ടർ</span></div>
+      <div class="sec-h"><span>🎨 2. മദ്റസ വിവരങ്ങൾ, ബ്രാൻഡിംഗ് &amp; ഫൂട്ടർ</span></div>
+      <div id="aSingleMadCard" style="background:#e6f7ef;padding:12px;border-radius:12px;border:1.5px solid #95d5b2;margin-bottom:12px">
+        <strong style="font-size:13px;color:#004d40">🕌 മദ്റസയുടെ പ്രധാന വിവരങ്ങൾ (ഹെഡർ / റിസൾട്ട് കാർഡ് / പോസ്റ്ററുകൾ)</strong>
+        <div class="grid3" style="margin-top:4px">
+          <div><label class="lbl">മദ്റസയുടെ പൂർണ്ണ പേര്:</label><input id="aSingleMadName" class="inp" oninput="CFG.madrasas[0].name=this.value.trim();onAdminMutate();refreshUI()"></div>
+          <div><label class="lbl">സ്ഥലം (Place):</label><input id="aSingleMadPlace" class="inp" oninput="CFG.madrasas[0].place=this.value.trim();onAdminMutate();refreshUI()"></div>
+          <div><label class="lbl">മദ്റസ കോഡ് (Code):</label><input id="aSingleMadCode" class="inp" onchange="renameBranchCode(0,this.value)"></div>
+        </div>
+      </div>
       <div class="grid3">
         <div><label class="lbl">പോർട്ടൽ പേര് (Portal Name):</label><input id="aPortal" class="inp" oninput="CFG.portalName=this.value;onAdminMutate();refreshUI()"></div>
         <div><label class="lbl">പരീക്ഷാ തലക്കെട്ട് (Exam Title):</label><input id="aExam" class="inp" oninput="CFG.examTitle=this.value;onAdminMutate();refreshUI()"></div>
@@ -1739,8 +1747,13 @@ function applyTenantMeta(meta) {
     });
   }
 
-  // Admin Tabs gating
+  // Admin Tabs gating (Tab 5 'മദ്റസകൾ' shown ONLY when multi-branch is allowed)
+  const allowMultiBr = hasFeat('multiBranch');
+  if (!allowMultiBr && CFG.madrasas.length > 0) {
+    activeMadrasa = CFG.madrasas[0].code;
+  }
   const admTabGates = {
+    5: allowMultiBr,
     9: hasFeat('multiYear'),
     12: hasFeat('topperPoster'),
     3: hasFeat('annPoster'),
@@ -1760,6 +1773,13 @@ function applyTenantMeta(meta) {
   document.getElementById('togRow-attendance')?.classList.toggle('hidden', !hasFeat('attendance'));
   document.getElementById('aSchedBox')?.classList.toggle('hidden', !hasFeat('scheduleLock'));
   document.getElementById('aLogoCard')?.classList.toggle('hidden', !hasFeat('customLogo'));
+  document.getElementById('aSingleMadCard')?.classList.toggle('hidden', allowMultiBr);
+  const hideSingleSel = !allowMultiBr && CFG.madrasas.length <= 1;
+  ['aClsMad', 'aStuMad', 'aRepMad', 'aTpMad'].forEach(id => {
+    document.getElementById(id)?.classList.toggle('hidden', hideSingleSel);
+  });
+  const mWrap = document.getElementById('madrasaBarWrap');
+  if (mWrap) mWrap.classList.toggle('hidden', !(allowMultiBr && CFG.madrasas.length > 1));
 
   const addBrBtn = document.getElementById('addBranchBtn');
   const brNote = document.getElementById('branchLimitNote');
@@ -2253,13 +2273,18 @@ function refreshUI() {
   document.getElementById('attBadge').textContent = `${activeYear ? '📅 ' + activeYear + ' • ' : ''}${m.name} (${placeCode(m)})`;
   document.getElementById('webFooter').textContent = CFG.webFooter;
 
-  // Horizontal Madrasa Selector Buttons (uses custom shortName ONLY here; full details remain intact everywhere else)
-  document.getElementById('madrasaBar').innerHTML = CFG.madrasas.map(x => {
-    const label = (x.shortName && x.shortName.trim())
-      ? x.shortName.trim()
-      : `${x.code} — ${x.name}${x.place ? ' (' + x.place + ')' : ''}`;
-    return `<button type="button" class="pill ${x.code === m.code ? 'active' : ''}" onclick="selectMadrasa('${esc(x.code)}')">${esc(label)}</button>`;
-  }).join('');
+  // Horizontal Madrasa Selector Buttons (Shown ONLY when multi-branch is enabled AND 2+ branches exist)
+  const showMadSel = hasFeat('multiBranch') && CFG.madrasas.length > 1;
+  const mBarWrap = document.getElementById('madrasaBarWrap');
+  if (mBarWrap) mBarWrap.classList.toggle('hidden', !showMadSel);
+  if (showMadSel) {
+    document.getElementById('madrasaBar').innerHTML = CFG.madrasas.map(x => {
+      const label = (x.shortName && x.shortName.trim())
+        ? x.shortName.trim()
+        : `${x.code} — ${x.name}${x.place ? ' (' + x.place + ')' : ''}`;
+      return `<button type="button" class="pill ${x.code === m.code ? 'active' : ''}" onclick="selectMadrasa('${esc(x.code)}')">${esc(label)}</button>`;
+    }).join('');
+  }
 
   // Populate Class Dropdowns for Active Madrasa
   const sCls = document.getElementById('searchCls'), prevS = sCls.value;
@@ -3225,6 +3250,14 @@ function renderAdmin() {
   document.getElementById('aSchedOn').checked = !!CFG.schedule.enabled;
   document.getElementById('aSchedDt').value = CFG.schedule.datetime || '';
   document.getElementById('aSchedMsg').value = CFG.schedule.message || '';
+
+  const m0 = CFG.madrasas[0] || { name: '', place: '', code: '' };
+  const smName = document.getElementById('aSingleMadName');
+  const smPlace = document.getElementById('aSingleMadPlace');
+  const smCode = document.getElementById('aSingleMadCode');
+  if (smName) smName.value = m0.name || '';
+  if (smPlace) smPlace.value = m0.place || '';
+  if (smCode) smCode.value = m0.code || '';
 
   document.getElementById('aPortal').value = CFG.portalName || '';
   document.getElementById('aExam').value = CFG.examTitle || '';
