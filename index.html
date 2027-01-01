@@ -157,6 +157,7 @@ td{padding:9px 8px;border-bottom:1px solid #e2f5ea;font-weight:700}
 .modal-bg>.card{margin:auto 0;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .admin-overlay{overscroll-behavior:contain}
 body.modal-open{overflow:hidden;overscroll-behavior-y:contain}
+.cs-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800;margin:3px 4px 3px 0;background:#dcfce7;color:#166534;border:1px solid #86efac}
 .toast{position:fixed;bottom:18px;right:18px;background:var(--teal-dark);color:#fff;padding:11px 16px;border-radius:12px;border:2px solid var(--leaf);font-size:13px;font-weight:800;z-index:95;box-shadow:0 8px 24px rgba(0,0,0,.32);max-width:calc(100vw - 36px)}
 footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;font-size:12px;font-weight:700;border-top:3px solid var(--leaf);margin-top:auto}
 
@@ -439,6 +440,7 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
       <button type="button" class="adm-tab" id="aTab-7" onclick="showAdmTab(7)">👨‍🎓 വിദ്യാർത്ഥികൾ</button>
       <button type="button" class="adm-tab" id="aTab-10" onclick="showAdmTab(10)">📋 ക്ലാസ്സ് ലിസ്റ്റ് &amp; എണ്ണം</button>
       <button type="button" class="adm-tab" id="aTab-11" onclick="showAdmTab(11)">👳‍♂️ ടീച്ചർ എൻട്രി (PIN)</button>
+      <button type="button" class="adm-tab" id="aTab-13" onclick="showAdmTab(13)">📑 ക്ലാസ്സ് ഷീറ്റ്</button>
       <button type="button" class="adm-tab" id="aTab-8" onclick="showAdmTab(8)">☁️ ക്ലൗഡ് സിങ്ക് &amp; പ്ലാൻ</button>
     </div>
 
@@ -813,6 +815,104 @@ footer{background:var(--ink);color:#d6f5e3;text-align:center;padding:13px 12px;f
 
       <!-- Per-Class PIN & WhatsApp Share List -->
       <div id="aTpPinList"></div>
+    </div>
+
+    <!-- 13. CLASS-WISE GOOGLE SHEET ENTRY, BULK SPLIT & 3-TIER GMAIL LOCK (PLAN-GATED) -->
+    <div class="card a-pane hidden" id="aPane-13">
+      <div class="sec-h">
+        <span>📑 ക്ലാസ്സ് തിരിച്ചുള്ള Google Sheet എൻട്രി &amp; Gmail ലോക്ക്</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <a id="csOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-dark" style="text-decoration:none;padding:7px 11px;font-size:12px" onclick="return openGoogleSheet(event)">📊 ഷീറ്റ് തുറക്കുക</a>
+          <button type="button" class="btn btn-outline" style="padding:7px 11px;font-size:12px" onclick="loadNsdClassSheets(false)">🔄 റീഫ്രഷ്</button>
+        </div>
+      </div>
+
+      <div id="csSuperLockWarn" class="hidden" style="background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:900;color:#991b1b;margin-bottom:10px">
+        🔒 സൂപ്പർ അഡ്മിൻ ഈ ഷീറ്റ് എഡിറ്റ് ലോക്ക് (Freeze) ചെയ്തിരിക്കുകയാണ് — എഡിറ്റ് തുറക്കാൻ സപ്പോർട്ടുമായി ബന്ധപ്പെടുക.
+      </div>
+
+      <div id="csStatusBanner" style="background:#e6f7ef;border:1.5px solid #95d5b2;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;color:#004d40;margin-bottom:12px">
+        ⏳ ഗൂഗിൾ ഷീറ്റ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...
+      </div>
+
+      <!-- Section 1: Create / Update / Bulk Split / Sync -->
+      <div style="background:#f8fdfb;border:1.5px solid #c6e6d8;border-radius:14px;padding:13px;margin-bottom:12px">
+        <strong style="font-size:14px;color:#004d40">1️⃣ ഓരോ ക്ലാസ്സിനും വെവ്വേറെ ഷീറ്റ് ടാബുകൾ &amp; Bulk Split</strong>
+        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-top:3px">
+          ഓരോ ക്ലാസ്സ് ടാബിലും വിഷയങ്ങൾ (H2:Q4), RollNo, Gender (B/G), RegNo, പേര്, രക്ഷിതാവ്, ഹാജർ, മാർക്കുകൾ, ഓട്ടോ Total / % / PASS-FAIL എന്നിവ തനിയെ സെറ്റ് ആകും. Config, Students, Summary, ഫോർമുലകൾ എന്നിവ ലോക്കിൽ സുരക്ഷിതമായിരിക്കും.
+        </div>
+        <div class="grid2" style="gap:10px;margin-top:8px">
+          <div id="csMadSelWrap">
+            <label class="lbl" style="margin-top:2px">🕌 മദ്റസ ബ്രാഞ്ച്:</label>
+            <select id="csMadSel" class="inp" onchange="onNsdCsMadChange()"></select>
+          </div>
+          <div>
+            <label class="lbl" style="margin-top:2px">📅 പരീക്ഷാ വർഷം (Year):</label>
+            <input id="csYear" class="inp" placeholder="2026-27">
+          </div>
+        </div>
+        <div id="csClassesWrap">
+          <label class="lbl">🏫 ക്ലാസ്സുകൾ (കോമ ഇട്ട് നൽകുക — പുതിയ ക്ലാസ്സുകളും ചേർക്കാം):</label>
+          <input id="csClasses" class="inp" placeholder="Class 1, Class 2, Class 3, Class 4, Class 5">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#004d40;margin-top:10px;cursor:pointer">
+          <input type="checkbox" id="csLockSubs" style="width:17px;height:17px;accent-color:#007965" onchange="nsdShareClassSheet('lockSubsOnly')">
+          <span>🔒 വിഷയങ്ങളുടെ പേരും Max/Pass മാർക്കും ലോക്ക് ചെയ്യുക (ഉസ്താദുമാർക്ക് മാർക്കും ഹാജറും മാത്രം എഡിറ്റ് ചെയ്യാം)</span>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px">
+          <button type="button" id="csBuildBtn" class="btn" style="padding:9px 13px;font-size:12.5px" onclick="nsdSetupClassSheets()">🚀 ക്ലാസ്സ് ടാബുകൾ സൃഷ്ടിക്കുക / അപ്‌ഡേറ്റ്</button>
+          <button type="button" id="csSyncBtn" class="btn btn-outline" style="padding:9px 13px;font-size:12.5px" onclick="nsdSyncClassSheets()">🔄 ഷീറ്റിൽ നിന്ന് സൈറ്റിലേക്ക് ഇപ്പോൾ സിങ്ക്</button>
+        </div>
+
+        <div style="margin-top:11px;padding:11px;border-radius:12px;background:#fefce8;border:1.5px solid #fde047">
+          <div style="font-size:12px;font-weight:800;color:#854d0e;margin-bottom:7px">
+            ⚡ <strong>Bulk Split:</strong> <code>Students</code> ടാബിൽ എല്ലാ ക്ലാസ്സുകളിലെയും കുട്ടികൾ ഉള്ളപ്പോൾ ഈ ബട്ടൺ അമർത്തുക — അവരവരുടെ ക്ലാസ്സ് ടാബുകളിലേക്ക് കൃത്യമായ ഓർഡറിൽ വിഭജിച്ച് നിറയും!
+          </div>
+          <button type="button" id="csBulkSplitBtn" class="btn btn-dark" style="width:100%;padding:10px;font-size:13px" onclick="nsdBulkSplitSheets()">⚡ Students ടാബിൽ നിന്ന് ക്ലാസ്സ് ടാബുകളിലേക്ക് വിഭജിക്കുക (Bulk Split)</button>
+        </div>
+
+        <div id="csTabChips" style="margin-top:11px"></div>
+      </div>
+
+      <!-- Section 2: All-Class Office/Admin Gmail & Freeze Lock -->
+      <div style="background:#f0f7f4;border:1.5px solid #95d5b2;border-radius:14px;padding:13px;margin-bottom:12px">
+        <strong style="font-size:14px;color:#004d40">2️⃣ എല്ലാ ക്ലാസ്സുകളും എഡിറ്റ് ചെയ്യാവുന്ന അഡ്മിൻ/ഓഫീസ് Gmail &amp; ആകെ ലോക്ക്</strong>
+        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-top:3px">
+          സദർ മുഅല്ലിം / ഓഫീസ് സ്റ്റാഫ് Gmail ഇവിടെ നൽകിയാൽ അവർക്ക് എല്ലാ ക്ലാസ്സ് ടാബുകളിലും എഡിറ്റ് ചെയ്യാം. ഓരോ ക്ലാസ്സിനും വെവ്വേറെ ഉസ്താദ് Gmail താഴെ നൽകാം.
+        </div>
+        <label class="lbl">📧 എല്ലാ ക്ലാസ്സും എഡിറ്റ് ചെയ്യാനുള്ള Gmail (Optional — കോമ ഇട്ട് നൽകാം):</label>
+        <input id="csEmail" class="inp" placeholder="sadar@gmail.com, office@gmail.com">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" id="csGrantBtn" class="btn" style="padding:8px 12px;font-size:12.5px" onclick="nsdShareClassSheet('grant')">🔓 ആക്സസ് നൽകുക</button>
+          <button type="button" id="csLockToggleBtn" class="btn btn-red" style="padding:8px 12px;font-size:12.5px" onclick="nsdToggleSheetLock()">🔒 എല്ലാം ലോക്ക് (Freeze All)</button>
+          <button type="button" class="btn btn-dark" style="padding:8px 12px;font-size:12.5px" onclick="nsdShareClassSheet('revoke')">🚫 എല്ലാ ആക്സസും നീക്കം</button>
+          <button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:12.5px" onclick="nsdSendSheetLinkWa()">📲 ഷീറ്റ് ലിങ്ക് WhatsApp-ൽ</button>
+        </div>
+      </div>
+
+      <!-- Section 3: Branch-wise Sadar Muallim / Branch Admin Gmail Lock (Auto-shown for Multi-Branch) -->
+      <div id="csBranchAccessBox" style="background:#f8fdfb;border:2px solid #0f766e;border-radius:14px;padding:13px;margin-bottom:12px">
+        <div class="row-sb" style="margin-bottom:6px">
+          <strong style="font-size:14px;color:#004d40">🕌 ഓരോ ബ്രാഞ്ചിനും വെവ്വേറെ സദർ / ബ്രാഞ്ച് അഡ്മിൻ Gmail ലോക്ക്</strong>
+          <button type="button" id="csSaveBranchAccessBtn" class="btn" style="padding:8px 13px;font-size:12.5px" onclick="nsdSaveClassAccess()">💾 ബ്രാഞ്ച് &amp; ക്ലാസ്സ് ലോക്ക് സേവ്</button>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-bottom:10px">
+          ഓരോ മദ്റസ ബ്രാഞ്ചിനും നേരെ ആ ബ്രാഞ്ചിലെ <strong>സദർ മുഅല്ലിം / ഓഫീസ് Gmail</strong> നൽകുക — ആ ബ്രാഞ്ചിലെ <strong>എല്ലാ ക്ലാസ്സ് ടാബുകളും</strong> അവർക്ക് എഡിറ്റ് ചെയ്യാം; <strong>മറ്റ് ബ്രാഞ്ചുകൾ പൂർണ്ണമായി ലോക്കിലായിരിക്കും!</strong>
+        </div>
+        <div id="csPerBranchAccessList"></div>
+      </div>
+
+      <!-- Section 4: Class-wise Ustad Gmail Lock -->
+      <div style="background:#ffffff;border:2px solid #007965;border-radius:14px;padding:13px">
+        <div class="row-sb" style="margin-bottom:6px">
+          <strong style="font-size:14px;color:#004d40">🔐 ഓരോ ക്ലാസ്സിനും വെവ്വേറെ ഉസ്താദ് Gmail ലോക്ക് (Class-wise Lock)</strong>
+          <button type="button" id="csSaveClassAccessBtn" class="btn btn-leaf" style="padding:8px 13px;font-size:12.5px" onclick="nsdSaveClassAccess()">💾 ക്ലാസ്സ് Gmail സേവ് &amp; ലോക്ക്</button>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#3e6d62;margin-bottom:10px">
+          ഓരോ ക്ലാസ്സിനും നേരെ ആ ക്ലാസ്സ് ഉസ്താദിന്റെ Gmail നൽകി <strong>💾 സേവ് &amp; ലോക്ക്</strong> അമർത്തുക — ഓരോ ഉസ്താദിനും <strong>അവരുടെ സ്വന്തം ക്ലാസ്സ് ടാബ് മാത്രം</strong> എഡിറ്റ് ചെയ്യാം; മറ്റ് ക്ലാസ്സുകൾ ഓട്ടോമാറ്റിക് ലോക്കിലായിരിക്കും! ഓരോ ക്ലാസ്സും വെവ്വേറെ <strong>🔒 ലോക്ക്/തുറക്കുക</strong> ചെയ്യാനും, ആ ക്ലാസ്സ് ടാബിലേക്ക് നേരിട്ടുള്ള ലിങ്ക് <strong>📲 WA</strong> വഴി അയക്കാനും കഴിയും.
+        </div>
+        <div id="csPerClassAccessList"></div>
+      </div>
     </div>
 
     <!-- 8. CLOUD SYNC, SUBSCRIPTION PLAN & SUPPORT (COMMERCIAL EDITION — NO CODE EXPORT) -->
@@ -1463,6 +1563,11 @@ function saveLocalState() {
     delete pubCfg.adminUser;
     delete pubCfg.adminPass;
     delete pubCfg.sheetUrl;
+    delete pubCfg.classSheetEmails;
+    delete pubCfg.classSheetLocked;
+    delete pubCfg.branchSheetEmails;
+    delete pubCfg.branchSheetLocked;
+    delete pubCfg.clientSheetLocked;
     pubCfg.teacherPortal = {
       enabled: !!(pubCfg.teacherPortal && pubCfg.teacherPortal.enabled),
       year: (pubCfg.teacherPortal && pubCfg.teacherPortal.year) || '',
@@ -1802,7 +1907,8 @@ function applyTenantMeta(meta) {
     12: hasFeat('topperPoster'),
     3: hasFeat('annPoster'),
     10: hasFeat('classReports'),
-    11: hasFeat('teacherPortal')
+    11: hasFeat('teacherPortal'),
+    13: hasFeat('sheetEntry')
   };
   Object.entries(admTabGates).forEach(([tabId, allowed]) => {
     document.getElementById('aTab-' + tabId)?.classList.toggle('hidden', !allowed);
@@ -3443,7 +3549,7 @@ function doLogout() {
 function showAdmTab(n, fromPop = false) {
   const changed = currentAdmTab !== n;
   currentAdmTab = n;
-  for (let i = 1; i <= 12; i++) {
+  for (let i = 1; i <= 13; i++) {
     const pEl = document.getElementById('aPane-' + i);
     const tEl = document.getElementById('aTab-' + i);
     if (pEl) pEl.classList.toggle('hidden', i !== n);
@@ -3460,6 +3566,7 @@ function showAdmTab(n, fromPop = false) {
   if (n === 10) renderAdmReport();
   if (n === 11) renderAdmTeacherPortalTab();
   if (n === 12) drawAdmTopperPreview();
+  if (n === 13) loadNsdClassSheets(true);
 }
 
 function setVis(k, v) { CFG.visibility[k] = !!v; onAdminMutate(); updVisUI(); toast(`${TAB_TITLES[k]} ${v ? '✅ ഓൺ' : '⛔ ഓഫ്'}`); }
@@ -5424,6 +5531,482 @@ function doTeacherLogout(silent = false) {
 /* ==========================================================================
    INITIALIZATION ON WINDOW LOAD (Instant Cache Paint + Smart ETag Sync)
    ========================================================================== */
+
+/* ==========================================================================
+   ADMIN SEC 13: CLIENT CLASS-WISE GOOGLE SHEET & 3-TIER GMAIL LOCK
+   ========================================================================== */
+let NSD_CS_DATA = null;
+
+async function nsdCsPost(body) {
+  const res = await fetch(CLOUD_SYNC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ tenantId: TENANT_ID, token: adminToken }, body))
+  });
+  return await res.json();
+}
+
+function nsdCsKey(madCode, cls) {
+  return `${String(madCode || '').trim()}||${String(cls || '').trim()}`;
+}
+
+function renderNsdPerBranchAccess(tabs) {
+  const box = document.getElementById('csBranchAccessBox');
+  const wrap = document.getElementById('csPerBranchAccessList');
+  if (!wrap || !box) return;
+  const mList = (NSD_CS_DATA && Array.isArray(NSD_CS_DATA.madrasas) && NSD_CS_DATA.madrasas.length) ? NSD_CS_DATA.madrasas : CFG.madrasas;
+  const showBranchSec = mList.length > 1 || hasFeat('multiBranch');
+  box.classList.toggle('hidden', !showBranchSec);
+  if (!showBranchSec) return;
+
+  const brEmailMap = (NSD_CS_DATA && NSD_CS_DATA.branchEmails) ? NSD_CS_DATA.branchEmails : {};
+  const brLockMap = (NSD_CS_DATA && NSD_CS_DATA.branchLocked) ? NSD_CS_DATA.branchLocked : {};
+  const globalLocked = !!(NSD_CS_DATA && NSD_CS_DATA.sheetLocked);
+
+  wrap.innerHTML = mList.map((m, idx) => {
+    const code = String(m.code || '').trim();
+    const em = brEmailMap[code] || '';
+    const isBrLocked = !!brLockMap[code];
+    const effLocked = globalLocked || isBrLocked;
+    const brTabs = (tabs || []).filter(ct => String(ct.madrasaCode || '').trim() === code);
+    return `
+      <div style="background:${effLocked ? '#fef2f2' : '#e6f7ef'};border:1.5px solid ${effLocked ? '#fca5a5' : '#72b863'};border-radius:12px;padding:9px 10px;margin-bottom:7px">
+        <div class="row-sb" style="gap:6px;margin-bottom:5px">
+          <strong style="font-size:13px;color:#004d40">🕌 ${esc(m.shortName || m.name)} (${esc(code)}) <span style="font-size:11px;color:#3e6d62">• ${brTabs.length} ക്ലാസ്സ് ടാബ്</span></strong>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn ${isBrLocked ? 'btn-red' : 'btn-outline'}" style="padding:5px 9px;font-size:11.5px" onclick="nsdToggleSingleBranchLock(${idx})">${isBrLocked ? '🔒 ബ്രാഞ്ച് ലോക്ക്' : '🔓 ബ്രാഞ്ച് ഓപ്പൺ'}</button>
+            <button type="button" class="btn btn-leaf" style="padding:5px 9px;font-size:11.5px" onclick="nsdSendSingleBranchWa(${idx})">📲 WA</button>
+          </div>
+        </div>
+        <input type="text" class="inp nsd-cs-br-email" data-code="${esc(code)}" style="margin:0;padding:7px 9px;font-size:12.5px" placeholder="ഈ ബ്രാഞ്ചിലെ സദർ / ഓഫീസ് Gmail (കോമ ഇട്ട് ഒന്നിലധികം നൽകാം)" value="${esc(em)}" onchange="nsdUpdateBranchEmailDraft('${esc(code)}', this.value)">
+      </div>`;
+  }).join('');
+}
+
+function nsdUpdateBranchEmailDraft(code, val) {
+  if (!NSD_CS_DATA) NSD_CS_DATA = {};
+  if (!NSD_CS_DATA.branchEmails) NSD_CS_DATA.branchEmails = {};
+  const v = String(val || '').trim();
+  if (v) NSD_CS_DATA.branchEmails[code] = v;
+  else delete NSD_CS_DATA.branchEmails[code];
+}
+
+function nsdCollectBranchEmailInputs() {
+  const out = {};
+  document.querySelectorAll('.nsd-cs-br-email').forEach(el => {
+    const code = el.getAttribute('data-code');
+    const v = el.value.trim();
+    if (code && v) out[code] = v;
+  });
+  return out;
+}
+
+function nsdToggleSingleBranchLock(idx) {
+  const mList = (NSD_CS_DATA && Array.isArray(NSD_CS_DATA.madrasas) && NSD_CS_DATA.madrasas.length) ? NSD_CS_DATA.madrasas : CFG.madrasas;
+  if (!mList || !mList[idx]) return;
+  const code = String(mList[idx].code || '').trim();
+  if (!NSD_CS_DATA) NSD_CS_DATA = {};
+  if (!NSD_CS_DATA.branchLocked) NSD_CS_DATA.branchLocked = {};
+  if (NSD_CS_DATA.branchLocked[code]) delete NSD_CS_DATA.branchLocked[code];
+  else NSD_CS_DATA.branchLocked[code] = true;
+  NSD_CS_DATA.branchEmails = nsdCollectBranchEmailInputs();
+  NSD_CS_DATA.classEmails = nsdCollectClassEmailInputs();
+  renderNsdPerBranchAccess(NSD_CS_DATA.classTabs || []);
+  renderNsdPerClassAccess(NSD_CS_DATA.classTabs || []);
+  nsdSaveClassAccess();
+}
+
+function nsdSendSingleBranchWa(idx) {
+  const mList = (NSD_CS_DATA && Array.isArray(NSD_CS_DATA.madrasas) && NSD_CS_DATA.madrasas.length) ? NSD_CS_DATA.madrasas : CFG.madrasas;
+  if (!mList || !mList[idx]) return;
+  const m = mList[idx];
+  const code = String(m.code || '').trim();
+  const baseUrl = ((NSD_CS_DATA && NSD_CS_DATA.sheetUrl) || CFG.sheetUrl || '').trim().split('#')[0];
+  if (!/^https?:\/\//i.test(baseUrl)) return toast('⚠️ Google Sheet ലിങ്ക് ലഭ്യമല്ല!');
+  const brTabs = ((NSD_CS_DATA && NSD_CS_DATA.classTabs) || []).filter(ct => String(ct.madrasaCode || '').trim() === code);
+  const firstTab = brTabs[0];
+  const targetUrl = (firstTab && firstTab.gid !== undefined) ? `${baseUrl}#gid=${firstTab.gid}` : baseUrl;
+  const brEmails = nsdCollectBranchEmailInputs();
+  const mailStr = brEmails[code] || '';
+  const msg =
+    `📊 *${CFG.portalName || 'Madrasa Portal'} — ${m.name} (${code}) സദർ / ബ്രാഞ്ച് മാർക്ക് എൻട്രി ഷീറ്റ്*\n\n` +
+    `🕌 *മദ്റസ ബ്രാഞ്ച്:* ${m.name} (${code})\n` +
+    (brTabs.length ? `🏫 *ക്ലാസ്സ് ടാബുകൾ (${brTabs.length}):* ${brTabs.map(x => x.sheetName).join(', ')}\n` : '') +
+    (mailStr ? `📧 *അനുമതിയുള്ള Gmail:* ${mailStr}\n` : '') +
+    `🔗 *Google Sheet ലിങ്ക്:* ${targetUrl}\n\n` +
+    `💡 *നിർദ്ദേശങ്ങൾ:*\n` +
+    `1. മുകളിലെ Gmail-ൽ ലോഗിൻ ചെയ്ത് തുറക്കുക — ഈ ബ്രാഞ്ചിലെ എല്ലാ ക്ലാസ്സ് ടാബുകളും എഡിറ്റ് ചെയ്യാം (മറ്റ് ബ്രാഞ്ചുകൾ ലോക്കിലാണ്).\n` +
+    `2. 6-ാം വരി മുതൽ കുട്ടികളുടെ മാർക്കും ഹാജരും നൽകുക (ആബ്സെന്റിന് A).\n` +
+    `3. R, S, T കോളങ്ങൾ ഓട്ടോ കണക്കാണ് — തൊടരുത്.`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+}
+
+function renderNsdPerClassAccess(tabs) {
+  const wrap = document.getElementById('csPerClassAccessList');
+  if (!wrap) return;
+  if (!tabs || !tabs.length) {
+    wrap.innerHTML = '<div style="font-size:12px;font-weight:700;color:#64748b;padding:8px;background:#f8fafc;border-radius:10px">ആദ്യം മുകളിൽ ക്ലാസ്സ് ടാബുകൾ (അല്ലെങ്കിൽ Bulk Split) സൃഷ്ടിക്കുക — അപ്പോൾ ഓരോ ക്ലാസ്സിനും വെവ്വേറെ ഉസ്താദ് Gmail ഇവിടെ നൽകാം.</div>';
+    return;
+  }
+  const emailMap = (NSD_CS_DATA && NSD_CS_DATA.classEmails) ? NSD_CS_DATA.classEmails : {};
+  const lockMap = (NSD_CS_DATA && NSD_CS_DATA.classLocked) ? NSD_CS_DATA.classLocked : {};
+  const brLockMap = (NSD_CS_DATA && NSD_CS_DATA.branchLocked) ? NSD_CS_DATA.branchLocked : {};
+  const globalLocked = !!(NSD_CS_DATA && NSD_CS_DATA.sheetLocked);
+
+  wrap.innerHTML = tabs.map((ct, idx) => {
+    const k = nsdCsKey(ct.madrasaCode, ct.cls);
+    const em = emailMap[k] || '';
+    const isTabLocked = !!lockMap[k];
+    const isBrLocked = !!brLockMap[String(ct.madrasaCode || '').trim()];
+    const effLocked = globalLocked || isTabLocked || isBrLocked;
+    return `
+      <div style="background:${effLocked ? '#fef2f2' : '#f0f7f4'};border:1.5px solid ${effLocked ? '#fca5a5' : '#c6e6d8'};border-radius:12px;padding:9px 10px;margin-bottom:7px">
+        <div class="row-sb" style="gap:6px;margin-bottom:5px">
+          <strong style="font-size:13px;color:#004d40">🏫 ${esc(ct.sheetName)} <span style="font-size:11px;color:#3e6d62">(${ct.studentCount} കുട്ടികൾ${isBrLocked ? ' • 🔒 ബ്രാഞ്ച് ലോക്ക്' : ''})</span></strong>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn ${isTabLocked ? 'btn-red' : 'btn-outline'}" style="padding:5px 9px;font-size:11.5px" onclick="nsdToggleSingleClassLock(${idx})">${isTabLocked ? '🔒 ലോക്ക് ആണ്' : '🔓 തുറന്നിരിക്കുന്നു'}</button>
+            <button type="button" class="btn btn-leaf" style="padding:5px 9px;font-size:11.5px" onclick="nsdSendSingleClassWa(${idx})">📲 WA</button>
+          </div>
+        </div>
+        <input type="text" class="inp nsd-cs-cls-email" data-key="${esc(k)}" style="margin:0;padding:7px 9px;font-size:12.5px" placeholder="ഈ ക്ലാസ്സ് ഉസ്താദിന്റെ Gmail (ഉദാ: ustad@gmail.com)" value="${esc(em)}" onchange="nsdUpdateClassEmailDraft('${esc(k)}', this.value)">
+      </div>`;
+  }).join('');
+}
+
+function nsdUpdateClassEmailDraft(key, val) {
+  if (!NSD_CS_DATA) NSD_CS_DATA = {};
+  if (!NSD_CS_DATA.classEmails) NSD_CS_DATA.classEmails = {};
+  const v = String(val || '').trim();
+  if (v) NSD_CS_DATA.classEmails[key] = v;
+  else delete NSD_CS_DATA.classEmails[key];
+}
+
+function nsdCollectClassEmailInputs() {
+  const out = {};
+  document.querySelectorAll('.nsd-cs-cls-email').forEach(el => {
+    const k = el.getAttribute('data-key');
+    const v = el.value.trim();
+    if (k && v) out[k] = v;
+  });
+  return out;
+}
+
+function nsdToggleSingleClassLock(idx) {
+  if (!NSD_CS_DATA || !NSD_CS_DATA.classTabs || !NSD_CS_DATA.classTabs[idx]) return;
+  const ct = NSD_CS_DATA.classTabs[idx];
+  const k = nsdCsKey(ct.madrasaCode, ct.cls);
+  if (!NSD_CS_DATA.classLocked) NSD_CS_DATA.classLocked = {};
+  if (NSD_CS_DATA.classLocked[k]) delete NSD_CS_DATA.classLocked[k];
+  else NSD_CS_DATA.classLocked[k] = true;
+  NSD_CS_DATA.classEmails = nsdCollectClassEmailInputs();
+  NSD_CS_DATA.branchEmails = nsdCollectBranchEmailInputs();
+  renderNsdPerClassAccess(NSD_CS_DATA.classTabs);
+  nsdSaveClassAccess();
+}
+
+function nsdSendSingleClassWa(idx) {
+  if (!NSD_CS_DATA || !NSD_CS_DATA.classTabs || !NSD_CS_DATA.classTabs[idx]) return;
+  const ct = NSD_CS_DATA.classTabs[idx];
+  const baseUrl = (NSD_CS_DATA.sheetUrl || CFG.sheetUrl || '').trim().split('#')[0];
+  if (!/^https?:\/\//i.test(baseUrl)) return toast('⚠️ Google Sheet ലിങ്ക് ലഭ്യമല്ല!');
+  const tabUrl = ct.gid !== undefined ? `${baseUrl}#gid=${ct.gid}` : baseUrl;
+  const k = nsdCsKey(ct.madrasaCode, ct.cls);
+  const emails = nsdCollectClassEmailInputs();
+  const ustadMail = emails[k] || '';
+  const msg =
+    `📊 *${CFG.portalName || 'Madrasa Portal'} — ${ct.sheetName} മാർക്ക് എൻട്രി ഷീറ്റ്*\n\n` +
+    `🏫 *ക്ലാസ്സ് ടാബ്:* ${ct.sheetName}\n` +
+    (ustadMail ? `📧 *അനുമതിയുള്ള Gmail:* ${ustadMail}\n` : '') +
+    `🔗 *നേരിട്ടുള്ള ഷീറ്റ് ലിങ്ക്:* ${tabUrl}\n\n` +
+    `💡 *നിർദ്ദേശങ്ങൾ:*\n` +
+    `1. മുകളിലെ Gmail അക്കൗണ്ടിൽ ലോഗിൻ ചെയ്ത് ലിങ്ക് തുറക്കുക (ഈ ക്ലാസ്സ് ടാബ് മാത്രം എഡിറ്റ് ചെയ്യാം).\n` +
+    `2. 6-ാം വരി മുതൽ കുട്ടികളുടെ മാർക്കും ഹാജരും നൽകുക (ആബ്സെന്റിന് A).\n` +
+    `3. R, S, T കോളങ്ങൾ ഓട്ടോ കണക്കാണ് — തൊടരുത്.`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+}
+
+async function nsdSaveClassAccess() {
+  const btn1 = document.getElementById('csSaveClassAccessBtn');
+  const btn2 = document.getElementById('csSaveBranchAccessBtn');
+  const classEmails = nsdCollectClassEmailInputs();
+  const classLocked = (NSD_CS_DATA && NSD_CS_DATA.classLocked) ? NSD_CS_DATA.classLocked : {};
+  const branchEmails = nsdCollectBranchEmailInputs();
+  const branchLocked = (NSD_CS_DATA && NSD_CS_DATA.branchLocked) ? NSD_CS_DATA.branchLocked : {};
+  const globalEmail = document.getElementById('csEmail').value.trim();
+  if (btn1) { btn1.disabled = true; btn1.textContent = '⏳ ലോക്ക് അപ്ലൈ ചെയ്യുന്നു...'; }
+  if (btn2) { btn2.disabled = true; btn2.textContent = '⏳ ലോക്ക് അപ്ലൈ ചെയ്യുന്നു...'; }
+  try {
+    const data = await nsdCsPost({
+      action: 'clientClassSheetShare',
+      mode: 'saveClassAccess',
+      clientEmail: globalEmail,
+      classEmails: classEmails,
+      classLocked: classLocked,
+      branchEmails: branchEmails,
+      branchLocked: branchLocked,
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സേവ് ചെയ്യാനായില്ല'));
+    if (NSD_CS_DATA) {
+      NSD_CS_DATA.clientEmail = data.clientEmail;
+      NSD_CS_DATA.classEmails = data.classEmails || {};
+      NSD_CS_DATA.classLocked = data.classLocked || {};
+      NSD_CS_DATA.branchEmails = data.branchEmails || {};
+      NSD_CS_DATA.branchLocked = data.branchLocked || {};
+      NSD_CS_DATA.superLocked = !!data.superLocked;
+      NSD_CS_DATA.clientLocked = !!data.clientLocked;
+      NSD_CS_DATA.sheetLocked = !!data.sheetLocked;
+      NSD_CS_DATA.lockSubjects = !!data.lockSubjects;
+    }
+    document.getElementById('csEmail').value = data.clientEmail || '';
+    renderNsdCsUI(NSD_CS_DATA ? NSD_CS_DATA.classTabs : [], NSD_CS_DATA ? NSD_CS_DATA.sheetMode : 'CLASS_TABS', data.sheetLocked, data.clientEmail);
+    const brCnt = Object.keys(data.branchEmails || {}).length;
+    const clsCnt = Object.keys(data.classEmails || {}).length;
+    toast((brCnt + clsCnt) > 0
+      ? `🔐 Gmail ലോക്ക് സേവ് ചെയ്തു! (🕌 ${brCnt} ബ്രാഞ്ച് • 🏫 ${clsCnt} ക്ലാസ്സ്)`
+      : '✅ ഷീറ്റ് ആക്സസ് & ലോക്ക് അപ്‌ഡേറ്റ് ചെയ്തു!');
+  } catch (err) {
+    toast('⚠️ പിശക്: ' + err.message);
+  } finally {
+    if (btn1) { btn1.disabled = false; btn1.textContent = '💾 ക്ലാസ്സ് Gmail സേവ് & ലോക്ക്'; }
+    if (btn2) { btn2.disabled = false; btn2.textContent = '💾 ബ്രാഞ്ച് & ക്ലാസ്സ് ലോക്ക് സേവ്'; }
+  }
+}
+
+function renderNsdCsUI(tabs, sheetMode, sheetLocked, clientEmail) {
+  const superLocked = !!(NSD_CS_DATA && NSD_CS_DATA.superLocked);
+  const classEmails = (NSD_CS_DATA && NSD_CS_DATA.classEmails) ? NSD_CS_DATA.classEmails : {};
+  const branchEmails = (NSD_CS_DATA && NSD_CS_DATA.branchEmails) ? NSD_CS_DATA.branchEmails : {};
+  const clsCount = Object.keys(classEmails).length;
+  const brCount = Object.keys(branchEmails).length;
+
+  const warnEl = document.getElementById('csSuperLockWarn');
+  if (warnEl) warnEl.classList.toggle('hidden', !superLocked);
+
+  const bnr = document.getElementById('csStatusBanner');
+  if (bnr) {
+    const modeTxt = sheetMode === 'CLASS_TABS'
+      ? '✅ ക്ലാസ്സ് ടാബുകൾ സജീവം (ഓർഡർ + 2-Way ഓട്ടോ-സിങ്ക് ഓൺ)'
+      : 'ℹ️ സ്റ്റാൻഡേർഡ് മോഡ് (താഴെ Bulk Split അല്ലെങ്കിൽ ക്ലാസ്സ് ടാബുകൾ ബട്ടൺ അമർത്തി തുടങ്ങാം)';
+    const lockTxt = superLocked
+      ? '🔒 സൂപ്പർ അഡ്മിൻ ലോക്ക് ആണ് (Read-Only)'
+      : (sheetLocked ? '🔒 എല്ലാം ലോക്ക് ആണ് (Read-Only)' : '🔓 എഡിറ്റ് തുറന്നിരിക്കുന്നു');
+    const scopeTxt = (brCount > 0 || clsCount > 0)
+      ? `🔐 Gmail ലോക്ക്: ${brCount > 0 ? brCount + ' ബ്രാഞ്ച് • ' : ''}${clsCount} ക്ലാസ്സ്`
+      : '👥 പൊതു ആക്സസ്';
+    const mailTxt = clientEmail ? `📧 അഡ്മിൻ: ${clientEmail}` : '';
+    bnr.innerHTML = `${modeTxt}<br>${lockTxt} &nbsp;•&nbsp; ${scopeTxt}${mailTxt ? ' &nbsp;•&nbsp; ' + esc(mailTxt) : ''}`;
+  }
+  const ltBtn = document.getElementById('csLockToggleBtn');
+  if (ltBtn) {
+    ltBtn.disabled = superLocked;
+    ltBtn.style.opacity = superLocked ? '.5' : '1';
+    ltBtn.textContent = sheetLocked ? '🔓 എല്ലാം തുറക്കുക (Unfreeze)' : '🔒 എല്ലാം ലോക്ക് (Freeze All)';
+    ltBtn.className = sheetLocked ? 'btn' : 'btn btn-red';
+    ltBtn.style.padding = '8px 12px';
+    ltBtn.style.fontSize = '12.5px';
+  }
+  const gBtn = document.getElementById('csGrantBtn');
+  if (gBtn) {
+    gBtn.disabled = superLocked;
+    gBtn.style.opacity = superLocked ? '.5' : '1';
+  }
+  const chips = document.getElementById('csTabChips');
+  if (chips) {
+    if (tabs && tabs.length) {
+      chips.innerHTML = '<div style="font-size:12px;font-weight:800;color:#004d40;margin-bottom:5px">📑 നിലവിലുള്ള ക്ലാസ്സ് ടാബുകൾ (' + tabs.length + '):</div>' +
+        tabs.map(ct => `<span class="cs-chip">🏫 ${esc(ct.sheetName)} (${ct.studentCount} കുട്ടികൾ • ${ct.subjectCount} വിഷയം)</span>`).join('');
+    } else {
+      chips.innerHTML = '<div style="font-size:12px;font-weight:700;color:#64748b">ക്ലാസ്സ് ടാബുകൾ ഇതുവരെ സൃഷ്ടിച്ചിട്ടില്ല. മുകളിലെ ബട്ടൺ അമർത്തി 1 ക്ലിക്കിൽ നിർമ്മിക്കാം.</div>';
+    }
+  }
+  renderNsdPerBranchAccess(tabs);
+  renderNsdPerClassAccess(tabs);
+}
+
+function onNsdCsMadChange() {
+  const code = document.getElementById('csMadSel')?.value || 'ALL';
+  const wrap = document.getElementById('csClassesWrap');
+  if (wrap) wrap.classList.toggle('hidden', code === 'ALL');
+  if (code === 'ALL') return;
+  const list = (NSD_CS_DATA && Array.isArray(NSD_CS_DATA.madrasas) && NSD_CS_DATA.madrasas.length) ? NSD_CS_DATA.madrasas : CFG.madrasas;
+  const m = list.find(x => x.code === code) || list[0];
+  if (m && Array.isArray(m.classes)) {
+    const cInp = document.getElementById('csClasses');
+    if (cInp) cInp.value = m.classes.join(', ');
+  }
+}
+
+async function loadNsdClassSheets(silent = false) {
+  if (!CLOUD_SYNC_URL || !adminToken || !hasFeat('sheetEntry')) return;
+  const bnr = document.getElementById('csStatusBanner');
+  if (bnr && !NSD_CS_DATA) bnr.textContent = '⏳ ഗൂഗിൾ ഷീറ്റ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...';
+  try {
+    const data = await nsdCsPost({ action: 'clientClassSheetGet' });
+    if (!data || !data.ok) {
+      if (data && data.authError) { clearAdminSession(); closeAdmin(); openAdminOrLogin(); return; }
+      if (bnr) bnr.textContent = '❌ ' + ((data && data.error) || 'ലോഡ് ചെയ്യാനായില്ല');
+      return;
+    }
+    NSD_CS_DATA = data;
+    if (data.sheetUrl) {
+      CFG.sheetUrl = data.sheetUrl;
+      updateOpenSheetBtn();
+      const ob = document.getElementById('csOpenSheetBtn');
+      if (ob) ob.href = data.sheetUrl;
+    }
+    document.getElementById('csYear').value = data.defaultYear || CFG.defaultYear || '2026-27';
+    document.getElementById('csLockSubs').checked = !!data.lockSubjects;
+    document.getElementById('csEmail').value = data.clientEmail || '';
+    const mSel = document.getElementById('csMadSel');
+    const mSelWrap = document.getElementById('csMadSelWrap');
+    const prevM = mSel.value;
+    const mList = (Array.isArray(data.madrasas) && data.madrasas.length) ? data.madrasas : CFG.madrasas;
+    const isMulti = mList.length > 1;
+    if (mSelWrap) mSelWrap.classList.toggle('hidden', !isMulti && !hasFeat('multiBranch'));
+    mSel.innerHTML = (isMulti ? `<option value="ALL">🕌 എല്ലാ മദ്റസകളും (${mList.length})</option>` : '') +
+      mList.map(m => `<option value="${esc(m.code)}">${esc(m.shortName || m.name)} (${esc(m.code)})</option>`).join('');
+    if (prevM && ((isMulti && prevM === 'ALL') || mList.some(m => m.code === prevM))) mSel.value = prevM;
+    onNsdCsMadChange();
+    renderNsdCsUI(data.classTabs, data.sheetMode, data.sheetLocked, data.clientEmail);
+    if (!silent) toast('🔄 ക്ലാസ്സ് ഷീറ്റ് വിവരങ്ങൾ പുതുക്കി!');
+  } catch (err) {
+    if (bnr) bnr.textContent = '⚠️ പിശക്: ' + err.message;
+  }
+}
+
+async function nsdSetupClassSheets() {
+  const btn = document.getElementById('csBuildBtn');
+  btn.disabled = true; btn.textContent = '⏳ ക്ലാസ്സ് ടാബുകൾ തയ്യാറാക്കുന്നു...';
+  try {
+    const data = await nsdCsPost({
+      action: 'clientClassSheetSetup',
+      madrasaCode: document.getElementById('csMadSel').value,
+      year: document.getElementById('csYear').value.trim(),
+      classList: document.getElementById('csClasses').value.trim(),
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'തയ്യാറാക്കാനായില്ല'));
+    if (data.config || data.students) applyFetchedPayload(data, true);
+    if (NSD_CS_DATA) { NSD_CS_DATA.sheetMode = 'CLASS_TABS'; NSD_CS_DATA.classTabs = data.classTabs || []; }
+    renderNsdCsUI(data.classTabs, 'CLASS_TABS', NSD_CS_DATA ? NSD_CS_DATA.sheetLocked : false, document.getElementById('csEmail').value.trim());
+    toast(`✅ ${(data.createdTabs || []).length} ക്ലാസ്സ് ടാബുകൾ കൃത്യമായ ഓർഡറിൽ തയ്യാറാക്കി!`);
+  } catch (err) {
+    toast('⚠️ പിശക്: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 ക്ലാസ്സ് ടാബുകൾ സൃഷ്ടിക്കുക / അപ്‌ഡേറ്റ്';
+  }
+}
+
+async function nsdBulkSplitSheets() {
+  const btn = document.getElementById('csBulkSplitBtn');
+  btn.disabled = true; btn.textContent = '⏳ Students ടാബിൽ നിന്ന് ക്ലാസ്സ് ടാബുകളിലേക്ക് വിഭജിക്കുന്നു...';
+  try {
+    const data = await nsdCsPost({
+      action: 'clientClassSheetBulkSplit',
+      madrasaCode: document.getElementById('csMadSel').value,
+      year: document.getElementById('csYear').value.trim(),
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'വിഭജിക്കാനായില്ല'));
+    if (data.config || data.students) applyFetchedPayload(data, true);
+    if (NSD_CS_DATA) { NSD_CS_DATA.sheetMode = 'CLASS_TABS'; NSD_CS_DATA.classTabs = data.classTabs || []; }
+    renderNsdCsUI(data.classTabs, 'CLASS_TABS', NSD_CS_DATA ? NSD_CS_DATA.sheetLocked : false, document.getElementById('csEmail').value.trim());
+    toast(`⚡ വിജയം! ${data.splitCount} കുട്ടികളെ ${data.tabCount} ക്ലാസ്സ് ടാബുകളിലേക്ക് ഓർഡറിൽ വിഭജിച്ച് നിറച്ചു!`);
+  } catch (err) {
+    toast('⚠️ പിശക്: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '⚡ Students ടാബിൽ നിന്ന് ക്ലാസ്സ് ടാബുകളിലേക്ക് വിഭജിക്കുക (Bulk Split)';
+  }
+}
+
+async function nsdSyncClassSheets() {
+  const btn = document.getElementById('csSyncBtn');
+  btn.disabled = true; btn.textContent = '⏳ സിങ്ക് ചെയ്യുന്നു...';
+  try {
+    const data = await nsdCsPost({ action: 'clientClassSheetSync' });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'സിങ്ക് ചെയ്യാനായില്ല'));
+    if (data.config || data.students) applyFetchedPayload(data, true);
+    if (NSD_CS_DATA) { NSD_CS_DATA.sheetMode = 'CLASS_TABS'; NSD_CS_DATA.classTabs = data.classTabs || []; }
+    renderNsdCsUI(data.classTabs, 'CLASS_TABS', NSD_CS_DATA ? NSD_CS_DATA.sheetLocked : false, document.getElementById('csEmail').value.trim());
+    toast(`✅ സിങ്ക് വിജയം! (${data.totalStudents} കുട്ടികൾ • ${data.tabCount} ക്ലാസ്സ് ടാബുകൾ സൈറ്റിൽ അപ്‌ഡേറ്റ് ചെയ്തു)`);
+  } catch (err) {
+    toast('⚠️ പിശക്: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔄 ഷീറ്റിൽ നിന്ന് സൈറ്റിലേക്ക് ഇപ്പോൾ സിങ്ക്';
+  }
+}
+
+async function nsdShareClassSheet(mode) {
+  const email = document.getElementById('csEmail').value.trim();
+  const classEmails = nsdCollectClassEmailInputs();
+  const classLocked = (NSD_CS_DATA && NSD_CS_DATA.classLocked) ? NSD_CS_DATA.classLocked : {};
+  const branchEmails = nsdCollectBranchEmailInputs();
+  const branchLocked = (NSD_CS_DATA && NSD_CS_DATA.branchLocked) ? NSD_CS_DATA.branchLocked : {};
+  if (mode === 'grant' && !email && Object.keys(classEmails).length === 0 && Object.keys(branchEmails).length === 0) {
+    return toast('⚠️ ദയവായി അഡ്മിൻ Gmail, ബ്രാഞ്ച് Gmail, അല്ലെങ്കിൽ ക്ലാസ്സ് ഉസ്താദ് Gmail നൽകുക!');
+  }
+  try {
+    const data = await nsdCsPost({
+      action: 'clientClassSheetShare',
+      mode: mode,
+      clientEmail: email,
+      classEmails: mode === 'revoke' ? {} : classEmails,
+      classLocked: mode === 'revoke' ? {} : classLocked,
+      branchEmails: mode === 'revoke' ? {} : branchEmails,
+      branchLocked: mode === 'revoke' ? {} : branchLocked,
+      lockSubjects: !!document.getElementById('csLockSubs').checked
+    });
+    if (!data || !data.ok) return toast('❌ ' + ((data && data.error) || 'മാറ്റാനായില്ല'));
+    if (NSD_CS_DATA) {
+      NSD_CS_DATA.clientEmail = data.clientEmail;
+      NSD_CS_DATA.classEmails = data.classEmails || {};
+      NSD_CS_DATA.classLocked = data.classLocked || {};
+      NSD_CS_DATA.branchEmails = data.branchEmails || {};
+      NSD_CS_DATA.branchLocked = data.branchLocked || {};
+      NSD_CS_DATA.superLocked = !!data.superLocked;
+      NSD_CS_DATA.clientLocked = !!data.clientLocked;
+      NSD_CS_DATA.sheetLocked = !!data.sheetLocked;
+      NSD_CS_DATA.lockSubjects = !!data.lockSubjects;
+    }
+    document.getElementById('csEmail').value = data.clientEmail || '';
+    renderNsdCsUI(NSD_CS_DATA ? NSD_CS_DATA.classTabs : [], NSD_CS_DATA ? NSD_CS_DATA.sheetMode : 'CLASS_TABS', data.sheetLocked, data.clientEmail);
+    const msgs = {
+      grant: '🔓 Gmail-ന് ക്ലാസ്സ് ടാബുകളിൽ എഡിറ്റ് അനുമതി നൽകി! (Config/Students/Formulas ലോക്കിലാണ്)',
+      lock: '🔒 എല്ലാ ക്ലാസ്സ് ടാബുകളും എഡിറ്റ് ലോക്ക് (Freeze) ചെയ്തു!',
+      unlock: '🔓 ക്ലാസ്സ് ടാബുകളുടെ എഡിറ്റ് ലോക്ക് തുറന്നു!',
+      lockSubsOnly: data.lockSubjects ? '🔒 വിഷയങ്ങളുടെ പേരും Max/Pass മാർക്കും ലോക്ക് ചെയ്തു!' : '🔓 വിഷയങ്ങൾ എഡിറ്റ് ചെയ്യാൻ അൺലോക്ക് ചെയ്തു!',
+      revoke: '🚫 ഷീറ്റ് എഡിറ്റ് ആക്സസ് നീക്കം ചെയ്തു!'
+    };
+    toast(msgs[mode] || '✅ അപ്‌ഡേറ്റ് ചെയ്തു!');
+  } catch (err) {
+    toast('⚠️ പിശക്: ' + err.message);
+  }
+}
+
+function nsdToggleSheetLock() {
+  if (NSD_CS_DATA && NSD_CS_DATA.superLocked) {
+    return toast('🔒 സൂപ്പർ അഡ്മിൻ ഷീറ്റ് ലോക്ക് ചെയ്തിരിക്കുകയാണ് — സപ്പോർട്ടുമായി ബന്ധപ്പെടുക!');
+  }
+  const isLocked = !!(NSD_CS_DATA && NSD_CS_DATA.sheetLocked);
+  nsdShareClassSheet(isLocked ? 'unlock' : 'lock');
+}
+
+function nsdSendSheetLinkWa() {
+  const sUrl = (NSD_CS_DATA && NSD_CS_DATA.sheetUrl) || (CFG.sheetUrl || '').trim();
+  if (!/^https?:\/\//i.test(sUrl)) return toast('⚠️ Google Sheet ലിങ്ക് ലഭ്യമല്ല!');
+  const portalUrl = window.location.href.split('#')[0];
+  const msg =
+    `📊 *${CFG.portalName || 'Madrasa Portal'} — ക്ലാസ്സ് തിരിച്ചുള്ള മാർക്ക് എൻട്രി Google Sheet*\n\n` +
+    `🔗 *Google Sheet ലിങ്ക്:* ${sUrl}\n` +
+    `🌐 *റിസൾട്ട് പോർട്ടൽ:* ${portalUrl}\n\n` +
+    `💡 *ഉപയോഗിക്കേണ്ട വിധം:*\n` +
+    `1. താഴെയുള്ള നിങ്ങളുടെ ക്ലാസ്സ് ടാബ് തുറന്ന് 6-ാം വരി മുതൽ കുട്ടികളുടെ മാർക്കും ഹാജരും നൽകുക (ആബ്സെന്റിന് A).\n` +
+    `2. Total, %, PASS/FAIL എന്നിവ തനിയെ കണക്കാക്കപ്പെടും (R, S, T തൊടരുത്).\n` +
+    `3. നൽകുന്ന വിവരങ്ങൾ തനിയെ വെബ്സൈറ്റിൽ അപ്‌ഡേറ്റ് ആകും!`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+}
+
 async function initPortalApp() {
   try {
     history.replaceState({ nsdNav: true, root: true, epoch: idxNavEpoch, view: 'public', tab: 'result' }, '');
